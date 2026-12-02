@@ -8,7 +8,7 @@
 ![Gemini](https://img.shields.io/badge/Gemini-Nano%20Banana%20Pro-4285F4?logo=googlegemini&logoColor=white)
 ![Instagram API](https://img.shields.io/badge/Instagram%20API-Meta%20Graph-E4405F?logo=instagram&logoColor=white)
 ![Railway](https://img.shields.io/badge/Deploy-Railway-0B0D0E?logo=railway&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-71%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-87%20passing-brightgreen)
 ![Dependencies](https://img.shields.io/badge/dependencies-3-blue)
 ![Avatar](https://img.shields.io/badge/avatar%20de%20marca-identidad%20%2B%20vestuario-8A6F4E)
 ![Status](https://img.shields.io/badge/status-en%20producci%C3%B3n-success)
@@ -23,7 +23,7 @@
   <tr>
     <td align="center"><b>1 post / día</b><br/><sub>sin intervención humana</sub></td>
     <td align="center"><b>3 barreras</b><br/><sub>contra la alucinación</sub></td>
-    <td align="center"><b>12 layouts</b><br/><sub>× 6 temas de color</sub></td>
+    <td align="center"><b>14 layouts</b><br/><sub>× 6 temas de color</sub></td>
     <td align="center"><b>96 temas</b><br/><sub>sobre hechos verificados</sub></td>
     <td align="center"><b>20 comandos</b><br/><sub>de control por Telegram</sub></td>
     <td align="center"><b>3 dependencias</b><br/><sub>de runtime</sub></td>
@@ -63,7 +63,7 @@ Este proyecto resuelve ambos: **un bot que trabaja solo, pero que está diseñad
 ```mermaid
 flowchart TD
     T["⏱ Heartbeat cada 5 min<br/>¿ya es la hora y no hay post hoy?"] --> D
-    D["🎲 Decisiones deterministas<br/>formato · tema · layouts · material<br/>aplicación · espacio · plano · luz<br/><i>semilla = fecha</i>"] --> P
+    D["🎲 Decisiones deterministas<br/>formato · tema · tipo de pieza · layouts · material<br/>aplicación · espacio · plano · luz<br/><i>semilla = fecha</i>"] --> P
     P["🧠 Plan con Gemini<br/>ángulo · textos de cada pieza · escena · caption"] --> V
     V{"✅ Validador determinista<br/>cifras, correos y URLs ∈ base oficial<br/>sin precios, garantías ni certificaciones"}
     V -- falla --> P
@@ -153,9 +153,26 @@ Este repositorio es público, así que **la foto de Oscar nunca entra en git**. 
 
 `/oscar base` borra la foto enviada por Telegram y vuelve a la oficial. Las dos se normalizan al guardarse: se convierten a JPEG, se corrige la orientación, el lado mayor queda en 1536 px como máximo y se eliminan los metadatos. La subida de la foto base usa `PUT /admin/avatar` con `ADMIN_TOKEN`, y el script lo lee de las variables de Railway sin imprimirlo.
 
+## 🧩 Tipos de pieza: no solo interiores
+
+Variar la escena y el diseño gráfico no bastaba: si todas las fotos son un interior con piedra, el feed se siente igual. Cada pieza tiene además un **tipo** que decide *qué* se muestra, elegido por código (peso base atenuado por lo usado en las últimas 6 piezas, y solo los tipos que tienen sentido con el tema):
+
+| Tipo | Qué se ve | Quién lo genera |
+|---|---|---|
+| **Interior** | La piedra aplicada en un espacio real (lo de siempre) | Gemini |
+| **Mueble en fondo blanco** | Un mueble a medida (aparador, isla, vanity, consola…) solo, sobre fondo de estudio blanco o gris muy claro | Gemini |
+| **Plano con cotas** *(apagado por defecto: `KIND_PLANO=true`)* | El mueble junto a su plano: alzado, planta y cotas, con una ficha de datos de la base | foto de Gemini + plano dibujado por código (layout M) |
+| **Manos con la piedra** | Primer plano de una mano trazando una veta con un lápiz: sin rostro, sin taller ni obra | Gemini |
+| **Infografía** | Espesor o peso por m² **a escala** (2 cm frente a 5 mm y 1 mm; 63–73 frente a 15–20 y < 5 kg/m²) | solo código (layout N): **sin foto y sin costo de imagen** |
+
+- **Las cifras no las pone el modelo.** Las barras de la infografía y la ficha del plano usan constantes de código que una prueba compara con `facts.json`. Las cotas del plano son **medidas de referencia de un diseño ilustrativo** (el plano lo rotula así): ninguna es una especificación de MILLIMETER, que fabrica todo a medida.
+- **Un mueble por post.** Si un carrusel lleva una foto de estudio y un plano, muestran el mismo mueble.
+- **Cada tipo tiene su propio control de calidad.** El inspector del estudio no confunde el fondo blanco con un borde, el de las manos exige que no se vea rostro, torso ni cantos, y el recorte de franjas laterales y la referencia de la primera pieza solo se aplican a los interiores.
+- **Política de IA.** Los textos no pueden hablar de «nuestro taller», instaladores, cantera ni «así se instala»; las manos nunca muestran un proceso. Oscar solo aparece en los interiores. Una idea del cliente (`/idea`, `/forzar`) siempre es un interior.
+
 ## 🎨 Motor de diseño
 
-Doce layouts de marca, elegidos de forma determinista para que el feed nunca se vea repetitivo: la portada no repite ninguno de los tres últimos y no se repite layout dentro de un mismo carrusel.
+Catorce layouts de marca (doce para foto y dos propios del plano técnico y de la infografía), elegidos de forma determinista para que el feed nunca se vea repetitivo: la portada no repite ninguno de los tres últimos y no se repite layout dentro de un mismo carrusel.
 
 | Layout | Descripción | Tema y espejo |
 |---|---|---|
@@ -171,8 +188,10 @@ Doce layouts de marca, elegidos de forma determinista para que el feed nunca se 
 | **J** | Foto con círculo de acercamiento del mismo detalle | tema · espejo |
 | **K** | Arco lateral con columna de texto | tema · espejo |
 | **L** | Cifra grande + escena en franja (el dato sin una textura plana) | tema |
+| **M** | Plano técnico: foto del mueble completa + alzado, planta y cotas dibujados por código | tema |
+| **N** | Infografía a escala (sin foto), con cifras de la base oficial | tema |
 
-Cada layout con fondo propio admite seis **temas de color dentro de la paleta de marca** (crema, lino, arena, travertino, café y café profundo) y cuatro admiten **espejo**: los 12 layouts producen decenas de presentaciones distintas sin salirse de la identidad. Tema y espejo también los decide el código, evitando lo usado en las últimas piezas.
+Cada layout con fondo propio admite seis **temas de color dentro de la paleta de marca** (crema, lino, arena, travertino, café y café profundo) y cuatro admiten **espejo**: los layouts producen decenas de presentaciones distintas sin salirse de la identidad. Tema y espejo también los decide el código, evitando lo usado en las últimas piezas.
 
 **Variedad visual decidida por código, no por el modelo.** Un feed generado por IA tiende a repetirse (mismo salón, mismo roble, mismo plano frontal). Por eso [`variety.mjs`](src/variety.mjs) fija, para cada pieza, la **aplicación** de la piedra (una de las 8 oficiales, en 52 variantes), el **espacio**, el **plano** (16), la **luz** (14) y el **material**, y para cada post el **ambiente** (16 estilos con su paleta), la **arquitectura** (15 lenguajes: mediterránea, colonial, brutalista suave, loft, hacienda…) y un **objeto de decorado** por pieza (16), penalizando lo usado en los últimos 10 posts. Aplicación, espacio, material, plano y luz los exige el validador; la arquitectura y el decorado se **añaden a la escena por código**, así que no dependen de que el modelo obedezca. Las texturas planas (layouts C y G) quedan como recurso ocasional.
 
@@ -242,7 +261,7 @@ Tres comandos de solo lectura que dan visibilidad sin pasar por los logs del ser
 
 | | |
 |---|---|
-| 🧪 **71 tests** con `node --test` | Validador, motor de diseño (los 12 layouts × temas × espejo renderizados de verdad), variedad, ideas, avatar, Telegram, métricas, salud y gasto. |
+| 🧪 **87 tests** con `node --test` | Validador, motor de diseño (los 14 layouts × temas × espejo renderizados de verdad), variedad, ideas, avatar, Telegram, métricas, salud y gasto. |
 | ⚙️ **CI en cada push y PR** | GitHub Actions instala con `npm ci` sobre el *lockfile* exacto y corre la suite completa ([`ci.yml`](.github/workflows/ci.yml)). |
 | 🤖 **Dependabot** | Un PR agrupado por tipo de actualización, sin saltos de versión mayor automáticos ([`dependabot.yml`](.github/dependabot.yml)). |
 | 🔐 **Política de seguridad** | Reporte privado de vulnerabilidades y alcance definido en [`SECURITY.md`](SECURITY.md). Ninguna credencial ni foto privada entra al repositorio. |
@@ -282,6 +301,7 @@ El servicio expone `/health` para el *healthcheck* y reinicia automáticamente a
 | `PAUSED`, `DRY_RUN` | no | Interruptor de emergencia / modo ensayo. |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_LINK_CODE` | no | Control y avisos por Telegram. |
 | `AI_LABEL` | no | `true` marca los posts con la etiqueta «Información de IA» de Instagram (`is_ai_generated`). Por defecto `false`. |
+| `KIND_PLANO` | no | Activa el tipo «plano con cotas» (por defecto `false`: queda apagado hasta que el cliente valide su ficha de datos). |
 | `AVATAR_ENABLED`, `AVATAR_CHANCE`, `AVATAR_MIN_GAP_DAYS` | no | Avatar de marca (por defecto `true`, `0.2`, `4`). La foto no es una variable: vive en el Volume ([ver arriba](#dónde-vive-la-foto-privacidad)). |
 | `TELEGRAM_MAX_CHATS`, `TELEGRAM_CHAT_ID` | no | Máx. de chats vinculados (4) · chat extra solo de avisos. |
 
@@ -294,7 +314,7 @@ npm run once -- --whoami          # verifica el token de Meta
 npm run once -- --content         # solo plan y textos (centavos)
 npm run once -- --dry --count 3   # plan + fotos + composición, sin publicar (~USD 0.4–1)
 railway run npm run avatar:base -- ruta/foto.jpg   # sube la foto base de Oscar al Volume de producción
-npm test                          # 71 tests: validación, diseño, variedad, ideas, avatar, Telegram, métricas, salud, gasto
+npm test                          # 87 tests: validación, diseño, variedad, ideas, avatar, Telegram, métricas, salud, gasto
 ```
 
 ## 🗂️ Estructura
@@ -314,8 +334,9 @@ npm test                          # 71 tests: validación, diseño, variedad, id
 │   ├── photo.mjs       # foto + inspector visual (incluye parecido del avatar) + reintentos con tope
 │   ├── image.mjs       # almacenamiento de imágenes: crudas, rechazadas y publicadas
 │   ├── avatar.mjs      # avatar de marca: foto base/Telegram, sorteo esporádico y ajustes
-│   ├── compose.mjs     # 12 layouts de marca con temas de color y espejo (sharp + resvg)
+│   ├── compose.mjs     # 14 layouts de marca con temas de color y espejo (sharp + resvg)
 │   ├── meta.mjs        # Instagram API: contenedores, carruseles, renovación de token
+│   ├── kinds.mjs       # tipos de pieza: interior, mueble en fondo blanco, plano con cotas, manos con muestra, infografía
 │   ├── variety.mjs     # aplicación, espacio, plano, luz, ambiente, arquitectura, decorado, estructura editorial y aspecto gráfico (anti-repetición)
 │   ├── telegram.mjs    # long polling y vinculación
 │   ├── commands.mjs    # comandos del cliente
@@ -330,7 +351,7 @@ npm test                          # 71 tests: validación, diseño, variedad, id
 │   └── upload-avatar.mjs  # sube la foto base del avatar (PUT /admin/avatar)
 ├── knowledge/          # base de conocimiento y guía editorial
 ├── assets/fonts/       # tipografía de marca (OFL)
-├── test/               # node --test (71 tests)
+├── test/               # node --test (87 tests)
 ├── .github/            # CI y Dependabot
 └── railway.json
 ```
@@ -342,6 +363,8 @@ npm test                          # 71 tests: validación, diseño, variedad, id
 - Las descripciones visuales de cada material son genéricas: el bot no puede garantizar que una piedra se vea idéntica a la real. Las imágenes son conceptuales y nunca representan proyectos reales.
 - Por defecto los posts se publican sin la etiqueta «Información de IA» de Instagram (se activa con `AI_LABEL=true`). El bot no borra las marcas de origen de las imágenes, así que Instagram puede añadir la etiqueta por su cuenta.
 - El parecido del avatar depende del modelo de imagen. El inspector descarta los intentos fallidos, pero conviene revisar las piezas con Oscar en el feed. Una foto de referencia nítida, frontal y bien iluminada da los mejores resultados.
+- Las cotas del plano son medidas de referencia de un diseño ilustrativo (aparador 1800 × 750 × 450 mm, etc.), no especificaciones de MILLIMETER. El tipo está apagado por defecto (`KIND_PLANO`) hasta que el cliente valide la ficha del plano.
+- Las fotos de manos son las más difíciles para el modelo de imagen (cantos gruesos, torsos): por eso el tipo es un primer plano con la piedra a cuadro completo. Si una pieza no pasa el control, el bot cae al primer plano de la piedra.
 - El bot es autónomo por diseño: se recomienda revisar el feed periódicamente y usar `PAUSED=true` ante cualquier duda.
 
 ## 🧰 Stack
