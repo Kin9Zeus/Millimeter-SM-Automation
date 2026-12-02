@@ -3,6 +3,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { cfg, dayNumber } from "./config.mjs";
 import { loadState, saveState } from "./state.mjs";
+import { kindOf } from "./kinds.mjs";
 
 // Avatar de Oscar: aparece de forma esporádica en las fotos generadas, con su identidad Y su ropa tomadas de una foto real.
 // Las fotos viven en el Volume (DATA_DIR, fuera de git: el repo es público):
@@ -69,7 +70,8 @@ export const mentionsOscar = (text) => /(^|[^\p{L}])[oó]scar(?!\p{L})/iu.test(S
  */
 export function pickAvatarSlide({ slides, posts = [], date, idea, rand = Math.random, settings = avatarSettings(), available = hasAvatar() }) {
   if (!available) return null;
-  const eligible = slides.map((s, i) => (AVATAR_LAYOUTS.has(s.layout) ? i : null)).filter((i) => i != null);
+  // Oscar solo sale en interiores: en un mueble de estudio, un plano o una muestra con manos no hay lugar para él.
+  const eligible = slides.map((s, i) => (AVATAR_LAYOUTS.has(s.layout) && kindOf(s) === "interior" ? i : null)).filter((i) => i != null);
   if (!eligible.length) return null;
   const asked = settings.forceNext || mentionsOscar(idea);
   if (!asked) {

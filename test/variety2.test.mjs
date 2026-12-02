@@ -131,7 +131,7 @@ test("aspecto gráfico: tema y espejo válidos, solo donde el layout los admite,
 });
 
 test("los layouts nuevos entran en la rotación y la cifra grande solo recae en el rol «dato»", () => {
-  assert.equal(ALL_LAYOUTS.length, 12);
+  assert.equal(ALL_LAYOUTS.length, 14); // A–L de foto + M (plano) y N (infografía), que solo reciben sus tipos de pieza
   const count = {};
   for (let n = 0; n < 600; n++) {
     const roles = rolesFor(6);
@@ -140,7 +140,8 @@ test("los layouts nuevos entran en la rotación y la cifra grande solo recae en 
       if (l === "L") assert.equal(roles[i], "dato", `L en el rol ${roles[i]}`);
     });
   }
-  for (const l of ALL_LAYOUTS) assert.ok(count[l] > 0, `el layout ${l} nunca sale`);
+  for (const l of ALL_LAYOUTS.filter((x) => x !== "M" && x !== "N")) assert.ok(count[l] > 0, `el layout ${l} nunca sale`);
+  assert.ok(!count.M && !count.N, "los interiores nunca usan los layouts de plano ni de infografía");
   for (const l of ["H", "I", "J", "K"]) assert.ok(count[l] > 150, `el layout ${l} sale poco (${count[l]})`);
   assert.ok(count.L > 60, `el layout L sale poco (${count.L})`);
   assert.ok((count.C + count.G) / Object.values(count).reduce((a, b) => a + b, 0) < 0.08, "las texturas planas siguen siendo ocasionales");
@@ -158,9 +159,9 @@ test("el layout L exige cifra grande como el C", () => {
   assert.deepEqual(validatePlan(ok, ctx).problems, []);
 });
 
-test("los 12 layouts componen con cualquier tema y espejo, con textos largos, y entregan JPEG 1440×1920", async () => {
+test("los 14 layouts componen con cualquier tema y espejo, con textos largos, y entregan JPEG 1440×1920", async () => {
   const photo = await sharp({ create: { width: 1440, height: 1920, channels: 3, background: "#b9a98f" } }).jpeg().toBuffer();
-  const slide = { eyebrow: "Mobiliario a medida · 1 y 5 mm", title1: "Frentes de piedra que", title2: "abren y cierran.", subtitle: "Piedra natural en frentes y puertas con herrajes estándar, peso compatible.", big: "15–20 kg/m²", bigLabel: "por metro cuadrado", closing: "MILLIMETERSOUTHAMERICA.COM" };
+  const slide = { eyebrow: "Mobiliario a medida · 1 y 5 mm", title1: "Frentes de piedra que", title2: "abren y cierran.", subtitle: "Piedra natural en frentes y puertas con herrajes estándar, peso compatible.", big: "15–20 kg/m²", bigLabel: "por metro cuadrado", closing: "MILLIMETERSOUTHAMERICA.COM", directive: { product: { name: "aparador", w: 1800, h: 750, d: 450, doors: 3, drawers: 0, base: "plinth" }, info: { variant: "peso" } } };
   for (const layout of ALL_LAYOUTS) {
     const looks = THEMED.has(layout) ? THEME_IDS.flatMap((theme) => [{ theme, flip: false }, { theme, flip: true }]) : [{}];
     for (const look of looks) {

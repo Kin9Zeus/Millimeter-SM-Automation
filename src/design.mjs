@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { ALL_LAYOUTS } from "./compose.mjs";
 
+/** Layouts que componen una foto de interior (M y N son los de plano y de infografía: solo los reciben esos tipos de pieza). */
+const PHOTO_LAYOUTS = ALL_LAYOUTS.filter((l) => l !== "M" && l !== "N");
+
 // Decisiones de diseño deterministas (semilla = fecha): así un reintento del mismo día mantiene formato y layouts,
 // pero el feed varía de un día a otro. Nada de esto depende del modelo de lenguaje.
 
@@ -69,8 +72,19 @@ const POOLS = {
   cta: [["G", 1.5], ["B", 3], ["F", 3], ["D", 2], ["A", 1.5], ["H", 2], ["I", 2], ["K", 2], ["J", 1]],
 };
 
-/** Layout por pieza: portada distinta a las 3 portadas anteriores y sin repetir layout dentro del post. */
-export function chooseLayouts(roles, posts, date, { sceneCover = false } = {}) {
+// Un mueble o una muestra sobre fondo blanco pide layouts donde el blanco respire: nada de texturas ni de degradado oscuro sobre el blanco.
+const KIND_POOLS = {
+  estudio: [["E", 3], ["I", 3], ["F", 2.5], ["B", 2], ["D", 2], ["K", 1.5], ["H", 1.5], ["J", 1]],
+  manos: [["I", 3], ["F", 3], ["E", 2], ["B", 2], ["D", 2], ["H", 2], ["K", 1.5], ["A", 1]],
+};
+/** Tipos que tienen un único layout propio: el plano técnico (M) y la infografía (N). */
+const KIND_LAYOUT = { plano: "M", info: "N" };
+
+/**
+ * Layout por pieza: portada distinta a las 3 portadas anteriores y sin repetir layout dentro del post.
+ * `kinds` (tipo de cada pieza, ver kinds.mjs): los tipos distintos de «interior» usan su propio conjunto de layouts.
+ */
+export function chooseLayouts(roles, posts, date, { sceneCover = false, kinds = [] } = {}) {
   const r = rng(`layouts:${date}`);
   const recentCovers = Object.values(posts)
     .filter((p) => p.status === "published" && Array.isArray(p.slides) && p.slides[0]?.layout)
@@ -79,15 +93,20 @@ export function chooseLayouts(roles, posts, date, { sceneCover = false } = {}) {
     .map((p) => p.slides[0].layout);
   const used = [];
   return roles.map((role, i) => {
-    let pool = POOLS[role] ?? POOLS.aplicacion;
+    const kind = kinds[i] ?? "interior";
+    if (KIND_LAYOUT[kind]) { used.push(KIND_LAYOUT[kind]); return KIND_LAYOUT[kind]; }
+    const pool = KIND_POOLS[kind] ?? POOLS[role] ?? POOLS.aplicacion;
     // sceneCover (posts de una idea del cliente): la portada nunca es una textura pura (C/G), que descartaría el mueble o espacio pedido.
     const textureOk = (l) => !(sceneCover && i === 0 && (l === "C" || l === "G"));
     let allowed = pool.filter(([l]) => !used.includes(l) && (i > 0 || !recentCovers.includes(l)) && textureOk(l));
     // Si el pool del rol se agota, se toma cualquier layout aún no usado en este post.
     // C y L llevan una cifra grande: solo el rol «dato» las recibe como alternativa.
     const bigOk = (l) => role === "dato" || (l !== "C" && l !== "L");
-    if (!allowed.length) allowed = ALL_LAYOUTS.filter((l) => !used.includes(l) && (i > 0 || !recentCovers.includes(l)) && textureOk(l) && bigOk(l)).map((l) => [l, 1]);
-    if (!allowed.length) allowed = ALL_LAYOUTS.filter((l) => !used.includes(l) && textureOk(l) && bigOk(l)).map((l) => [l, 1]);
+    // Una pieza de estudio o de manos nunca cae en una textura (C, G) ni en una cifra (L): la foto es el mueble o la muestra.
+    const kindOk = (l) => kind === "interior" || !["C", "G", "L"].includes(l);
+    if (!allowed.length) allowed = PHOTO_LAYOUTS.filter((l) => !used.includes(l) && (i > 0 || !recentCovers.includes(l)) && textureOk(l) && bigOk(l) && kindOk(l)).map((l) => [l, 1]);
+    if (!allowed.length) allowed = PHOTO_LAYOUTS.filter((l) => !used.includes(l) && textureOk(l) && bigOk(l) && kindOk(l)).map((l) => [l, 1]);
+    if (!allowed.length) allowed = PHOTO_LAYOUTS.filter(kindOk).map((l) => [l, 1]);
     const layout = weighted(allowed, r);
     used.push(layout);
     return layout;

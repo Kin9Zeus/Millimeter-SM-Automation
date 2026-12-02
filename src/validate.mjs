@@ -6,6 +6,8 @@ const FORBIDDEN = [
   /\bASTM\b/i, /\bISO\s?\d/i, /\bignífug/i, /\bresistente a\b/i, /\bimpermeab/i, /\bantibacteri/i, /\bantimancha/i,
   /\bgratis\b/i, /[$€£]/, /\bUSD\b/i, /\bCOP\b/i, /\btestimonio/i, /\bnuestros clientes dicen/i,
   /(?<!casi |pocas )\bsin juntas\b/i, /\bsin costuras?\b/i, /\bcero juntas\b/i, // «sin juntas» nunca como promesa absoluta
+  // Política de IA: no se simulan procesos de taller, cantera ni instalación como si fueran registro real.
+  /\bnuestr[oa]s?\s+(?:taller(?:es)?|instaladores|artesanos|cantera|f[aá]brica)\b/i, /\bas[ií]\s+(?:se\s+)?(?:instala|fabrica|corta|labra)\b/i,
 ];
 
 const numbersIn = (s) => (String(s).match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
@@ -68,6 +70,7 @@ export function validatePlan(plan, ctx) {
     if (s.alt_text == null || String(s.alt_text).length < 20) p.push(`${tag}: falta alt_text descriptivo.`);
     const sc = s.scene ?? {};
     const d = ctx.directives?.[i];
+    const full = (d?.kind ?? "interior") === "interior" && layouts[i] !== "C" && layouts[i] !== "G"; // escena completa solo en los interiores
     if (d) {
       if (d.material && sc.stone_material !== d.material) p.push(`${tag}: scene.stone_material debe ser exactamente «${d.material}».`);
       if (d.application && layouts[i] !== "C" && layouts[i] !== "G") {
@@ -76,7 +79,7 @@ export function validatePlan(plan, ctx) {
       }
     }
     if (!kb.materialByName.has(sc.stone_material)) p.push(`${tag}: scene.stone_material debe ser uno de: ${kb.materials.map((m) => m.nombre).join(", ")}.`);
-    if (layouts[i] !== "C" && layouts[i] !== "G") for (const k of ["space", "furniture_and_materials", "light", "camera", "stone_application"]) if (!sc[k] || String(sc[k]).length < 4) p.push(`${tag}: falta scene.${k}.`);
+    if (full) for (const k of ["space", "furniture_and_materials", "light", "camera", "stone_application"]) if (!sc[k] || String(sc[k]).length < 4) p.push(`${tag}: falta scene.${k}.`);
     if (/\b(personas?|people|persons?|man|woman|mujer|hombre|ni[ñn]os?|children|child)\b/i.test(stripNegations(sc))) p.push(`${tag}: la escena no debe incluir personas.`);
     {
       const m = stripNegations(sc).match(/\b(open door|open doors|puerta abierta|edge of the slab|slab edge|thick|cantos?)\b/i);

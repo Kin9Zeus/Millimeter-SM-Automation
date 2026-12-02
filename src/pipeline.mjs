@@ -10,6 +10,7 @@ import { BudgetError, generateCheckedPhoto } from "./photo.mjs";
 import { avatarSettings, pickAvatarSlide, readAvatar, setAvatarSettings } from "./avatar.mjs";
 import { ideaForDate, loadState, removeIdea, shouldAlert, updatePost } from "./state.mjs";
 import { budgetAlert, spendReport } from "./spend.mjs";
+import { KINDS, kindOf } from "./kinds.mjs";
 
 let running = false;
 export const isRunning = () => running;
@@ -56,6 +57,8 @@ function postNotes(entry, slides) {
   if (oscar >= 0) L.push(`👤 Oscar aparece en la pieza ${oscar + 1}.`);
   const dropped = slides.findIndex((s) => s.avatarDropped);
   if (dropped >= 0) L.push(`ℹ️ Tocaba incluir a Oscar en la pieza ${dropped + 1}, pero ninguna foto pasó el control de parecido; salió sin él.`);
+  const kinds = slides.map(kindOf);
+  if (kinds.some((k) => k !== "interior")) L.push(`🧩 Tipos de pieza: ${kinds.map((k) => KINDS.find((x) => x.id === k)?.name ?? k).join(" · ")}.`);
   const fb = slides.map((s, i) => (s.macroFallback && !["C", "G"].includes(s.layout) ? i + 1 : null)).filter(Boolean);
   if (fb.length) L.push(`⚠️ En ${fb.length > 1 ? "las piezas" : "la pieza"} ${fb.join(", ")} la escena no pasó el control de calidad y se usó un primer plano de la piedra.`);
   return L.length ? `\n${L.join("\n")}` : "";
@@ -113,8 +116,17 @@ export async function runDaily({ dry = cfg.dryRun, force = false, count, extra =
     try {
       for (let i = 0; i < slides.length; i++) {
         if (slides[i].composedFile) continue;
+        // Infografía: se dibuja entera por código, sin foto (y sin gasto de imagen).
+        if (slides[i].layout === "N") {
+          const composedInfo = await saveComposed(date, i + 1, await composeSlide(null, "N", slides[i]));
+          slides[i] = { ...slides[i], rawFile: null, composedFile: composedInfo.file, photoAttempts: 0, qaSkipped: true };
+          entry = updatePost(key, { slides, imageGenerations: budget.used, status: "rendering" });
+          log(`Pieza ${i + 1}/${slides.length} lista (infografía, sin foto, ${(composedInfo.bytes / 1024).toFixed(0)} KB)`);
+          continue;
+        }
         const first = slides[0];
-        const useRef = i > 0 && first.rawFile && !["C", "G"].includes(first.layout) && !["C", "G"].includes(slides[i].layout);
+        // La referencia de la primera pieza solo se usa entre interiores: un mueble en estudio no debe heredar la habitación.
+        const useRef = i > 0 && first.rawFile && kindOf(first) === "interior" && kindOf(slides[i]) === "interior" && !["C", "G"].includes(first.layout) && !["C", "G"].includes(slides[i].layout);
         let photo;
         const refs = useRef ? [readRaw(first.rawFile)] : [];
         let avatar = null;

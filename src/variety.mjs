@@ -1,5 +1,6 @@
 import { FLIPPABLE, THEMED, THEME_IDS } from "./compose.mjs";
 import { rng } from "./design.mjs";
+import { ANGLES, BACKDROPS, DESKS, PLANO_ANGLE, PRODUCTS, STAGES, infoVariantsFor, isStudioKind } from "./kinds.mjs";
 
 // Variedad visual y editorial DETERMINISTA. El modelo de lenguaje tiende a repetir «salón con roble y latón, plano frontal» y los mismos
 // ganchos de texto; por eso la aplicación, el espacio, el plano, la luz, el ambiente, la arquitectura, el decorado, la estructura editorial
@@ -219,15 +220,49 @@ function pick(items, key, field, history, taken, r, block = 3) {
  * - `free`: post de una idea del cliente → aplicación, espacio y arquitectura los pone la idea (null); el resto sí varía.
  * - `materials`: nombres de piedra permitidos; si se omite (tema de material), el material lo elige el modelo.
  */
-export function chooseDirectives({ count, posts, seed, topicApps = [], free = false, materials = [] }) {
+export function chooseDirectives({ count, posts, seed, topicApps = [], free = false, materials = [], kinds = [], topic = null }) {
   const r = rng(`variety:${seed}`);
   const history = directiveHistory(posts);
   const mood = pick(MOODS, (m) => m.id, "moodId", history, new Set(), r, 3);
   const arch = free ? null : pick(ARCHITECTURES, (a) => a.id, "archId", history, new Set(), r, 3);
-  const taken = { appId: new Set(), shot: new Set(), light: new Set(), material: new Set(), decor: new Set() };
+  const taken = { appId: new Set(), shot: new Set(), light: new Set(), material: new Set(), decor: new Set(), backdrop: new Set(), angle: new Set(), stage: new Set(), desk: new Set() };
   const out = [];
+  let product = null; // un mueble por post: sus piezas de estudio y de plano muestran el mismo
   for (let i = 0; i < count; i++) {
     const past = [...out.slice().reverse(), ...history];
+    const kind = free ? "interior" : kinds[i] ?? "interior";
+    if (kind !== "interior") {
+      // Piezas que no son un interior: la escena la fija el código (fondo, plano de cámara, escritorio, gráfico); el modelo solo redacta.
+      const material = materials.length ? pick(materials, (m) => m, "material", past, taken.material, r, 3) : null;
+      if (material) taken.material.add(material);
+      const extra = { product: null, backdrop: null, angle: null, stage: null, desk: null, info: null };
+      if (isStudioKind(kind)) {
+        if (!product) {
+          const own = PRODUCTS.filter((p) => topicApps.includes(p.id));
+          product = pick(own.length ? own : PRODUCTS, (p) => p.id, "appId", past, taken.appId, r, 4);
+        }
+        taken.appId.add(product.id);
+        const backdrop = pick(BACKDROPS, (b) => b, "backdrop", past, taken.backdrop, r, 3);
+        const angle = kind === "plano" ? PLANO_ANGLE : pick(ANGLES, (a) => a, "angle", past, taken.angle, r, 3);
+        const stage = kind === "plano" ? STAGES[0] : pick(STAGES, (st) => st, "stage", past, taken.stage, r, 2);
+        taken.backdrop.add(backdrop); taken.angle.add(angle); taken.stage.add(stage);
+        extra.product = { id: product.id, name: product.name, en: product.en, ...product.dims, doors: product.doors, drawers: product.drawers, base: product.base };
+        Object.assign(extra, { backdrop, angle, stage });
+      } else if (kind === "manos") {
+        const desk = pick(DESKS, (d) => d, "desk", past, taken.desk, r, 3);
+        taken.desk.add(desk);
+        extra.desk = desk;
+      } else if (kind === "info") {
+        const variants = infoVariantsFor(topic);
+        extra.info = { variant: pick(variants.length ? variants : [{ id: "espesor" }], (v) => v.id, "infoId", past, new Set(), r, 2).id };
+      }
+      out.push({
+        kind, material, appId: extra.product?.id ?? null, application: null, space: null, shot: null, light: null, decor: null,
+        moodId: mood.id, moodName: mood.name, style: mood.style, palette: mood.palette, archId: null, arch: null, archKey: null,
+        ...extra,
+      });
+      continue;
+    }
     let app = null, space = null;
     if (!free) {
       // Con tema, TODAS las piezas salen primero de las aplicaciones del tema (un post de baños muestra baños); agotadas, se completa con el resto.
@@ -243,7 +278,7 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
     const material = materials.length ? pick(materials, (m) => m, "material", past, taken.material, r, 3) : null;
     taken.shot.add(shot); taken.light.add(light); taken.decor.add(decor); if (material) taken.material.add(material);
     out.push({
-      material, appId: app?.id ?? null, application: app?.en ?? null, space, shot, light, decor,
+      kind: "interior", material, appId: app?.id ?? null, application: app?.en ?? null, space, shot, light, decor,
       moodId: mood.id, moodName: mood.name, style: mood.style, palette: mood.palette,
       archId: arch?.id ?? null, arch: arch?.en ?? null, archKey: arch?.key ?? null,
     });
