@@ -25,6 +25,35 @@ const NO_TEXT = "ABSOLUTELY NO text, letters, numbers, logos, watermarks, captio
 const STYLE = "Photorealistic luxury architectural photograph for a high-end natural stone brand, vertical 3:4, quiet luxury, editorial minimalist style, generous negative space, Architectural Digest style, true-to-life materials, reflections and physics.";
 const PALETTE = "Palette: beige, sand, travertine, cream, warm oak and brushed brass accents.";
 
+// Fotos que no son un interior: mueble en estudio y manos con una muestra. La escena sale de la directiva (no del modelo de texto).
+const STUDIO_STYLE = "Photorealistic high-end product photograph of a bespoke furniture piece in a clean photo studio, vertical 3:4, editorial catalog style, true-to-life materials, crisp focus and physically correct soft shadows.";
+const STUDIO_NO_TEXT = "ABSOLUTELY NO text, letters, numbers, logos, watermarks, labels or signage anywhere in the image. The seamless backdrop continues to all four edges of the image: no frame, border, vignette bars or letterboxing.";
+const DESK_STYLE = "Photorealistic editorial photograph inside a quiet-luxury architecture and design studio, vertical 3:4, soft natural daylight, shallow depth of field, true-to-life materials and physics.";
+
+function kindPrompt(slide, mat, brief) {
+  const d = slide.directive;
+  if (d.kind === "manos") {
+    return [
+      DESK_STYLE,
+      `SCENE: ${d.desk}.`,
+      `STONE: ${mat.nombre} natural stone (${mat.look}), one flat rigid continuous surface with uninterrupted veining, seen from directly above and running past the frame on ALL four sides, so that only its top face is visible and NO edge, corner, side or thickness of the stone can be seen anywhere in the image.`,
+      "HANDS: only fingertips or at most a hand enter the frame from its edge, cropped at the wrist: NO forearm beyond the wrist, NO torso, NO shoulders, NO face, NO head and no other people anywhere in the frame. Natural anatomy with exactly five fingers on each hand. The hands rest on or touch the sample lightly and never bend, fold or flex the stone." + (slide.simplified ? " Only ONE hand enters the frame." : ""),
+      "PAPER: any paper, tracing paper, notebook or fabric is blank: no printed lines, drawings or text on it.",
+      `COMPOSITION: ${brief}`,
+      NO_TEXT, "Palette: warm neutrals, pale oak, linen and soft daylight.",
+    ].join("\n\n");
+  }
+  const p = d.product;
+  const camera = slide.simplified ? "perfectly straight-on frontal view at mid-height of the piece" : d.angle;
+  return [
+    STUDIO_STYLE,
+    `SUBJECT: a ${p.en}. Only its stone fronts and top are ONE continuous panel of ${mat.nombre} (${mat.look}) with uninterrupted veining and no visible joints or seams; every other part (plinth, legs, carcass) is matte painted wood or black steel, NOT stone. All doors and drawers are CLOSED and flush, with no handles or only tiny flush pulls. The piece is complete, entirely inside the frame and stands on the floor.`,
+    `BACKDROP: ${d.backdrop}. STAGING: ${d.stage}. Nothing else in the frame.`,
+    `COMPOSITION: ${brief} Camera: ${camera}.`,
+    REALISM_RULES, NO_PEOPLE, STUDIO_NO_TEXT,
+  ].join("\n\n");
+}
+
 export function buildPhotoPrompt(slide, kb, { person = false } = {}) {
   const mat = kb.materialByName.get(slide.scene.stone_material);
   const brief = slide.macroFallback ? PHOTO_BRIEF.C : PHOTO_BRIEF[slide.layout];
@@ -36,6 +65,7 @@ export function buildPhotoPrompt(slide, kb, { person = false } = {}) {
       REALISM_RULES, NO_PEOPLE, NO_TEXT, PALETTE,
     ].join("\n\n");
   }
+  if (slide.directive?.kind && slide.directive.kind !== "interior") return kindPrompt(slide, mat, brief);
   const s = slide.scene;
   // Último intento antes del primer plano: misma idea, composición más sencilla (un solo mueble, plano frontal) para que sea más fácil de lograr sin juntas.
   const camera = slide.simplified ? "straight-on medium shot at eye level, simple uncluttered composition with one main piece of furniture" : s.camera;
@@ -52,21 +82,38 @@ const QA_SYSTEM = "Eres un inspector de calidad de fotografía de arquitectura p
 const PEOPLE_RULE = "5. Hay personas, manos o figuras deformes.";
 const AVATAR_RULE = "5. Debe aparecer EXACTAMENTE una persona y debe ser inequívocamente la MISMA persona de la SEGUNDA imagen (foto de referencia de identidad). Rechaza si sus rasgos faciales no coinciden (forma de la cara, ojos, cejas, nariz, boca, orejas, cabello, barba, tono de piel, edad), si su ropa no es la misma de la referencia (prendas, colores, corbata y accesorios visibles), si hay más de una persona, si la cara está tapada, borrosa o de espaldas, si las manos o el cuerpo están deformes, o si la persona tapa la piedra protagonista. Sé estricto con el parecido: un rostro solo parecido o genérico NO vale.";
 
-export function qaPrompt(layout, { person = false } = {}) {
+/** Reglas del inspector para las fotos de mueble en estudio (fondo blanco liso: no se aplican las de bordes blancos ni la de espesor de una pared). */
+function studioQaPrompt(layout, kind) {
+  return `Inspecciona esta imagen (será la foto de un mueble a medida con frentes de piedra natural, en un estudio de fondo liso, para una publicación de Instagram). Rechaza (ok=false) si ocurre CUALQUIERA de estas fallas:
+1. Hay texto, letras, números, logotipos o marcas de agua visibles.
+2. Los frentes o la tapa de piedra muestran juntas, líneas de unión, baldosas o varias placas (las vetas naturales NO son juntas, ni las rendijas finas entre puertas o cajones cerrados).
+3. La piedra se ve gruesa (cantos de placa visibles), o hay puertas o cajones abiertos mostrando espesor.
+4. La piedra aparece doblada, plegada, enrollada o flotando.
+5. Hay personas, manos o figuras.
+6. Objetos claramente deformes o físicamente imposibles (geometría rota, perspectiva imposible, reflejos incoherentes). Detalles menores NO cuentan.
+7. El mueble aparece CORTADO por el borde del cuadro, o NO está sobre un fondo de estudio liso (se ve una habitación, paredes con detalles u otros muebles).
+${kind === "plano" ? "8. La vista no es frontal (perspectiva muy inclinada) o el mueble ocupa casi todo el alto del cuadro: debe verse centrado, entero y con mucho fondo vacío alrededor.\n" : ""}${layout === "E" ? "8. La franja superior (30 % de la altura) NO es una zona clara, despejada y lisa donde pueda ponerse texto oscuro.\n" : ""}Responde SOLO JSON: {"ok": true|false, "issues": ["falla concreta y cómo corregirla en el prompt, en inglés"]}`;
+}
+
+const HANDS_RULE = "5. Deben verse ÚNICAMENTE una o dos manos y antebrazos. Rechaza si se ve un rostro, una cabeza, un torso u otra persona, si hay más de dos manos, o si las manos son deformes (dedos de más o de menos, dedos fusionados, articulaciones imposibles).";
+
+export function qaPrompt(layout, { person = false, kind = "interior" } = {}) {
+  if (kind === "estudio" || kind === "plano") return studioQaPrompt(layout, kind);
+  if (kind === "manos") person = false;
   return `Inspecciona ${person ? "la PRIMERA imagen" : "esta imagen"} (será la base de una publicación de Instagram). Rechaza (ok=false) si ocurre CUALQUIERA de estas fallas:
 1. Hay texto, letras, números, logotipos o marcas de agua visibles.
 2. Las superficies de piedra muestran juntas, líneas de unión, baldosas, retículas o varias placas (las vetas naturales NO son juntas, ni las rendijas finas entre puertas o cajones cerrados de un mueble, ni el encuentro pared-suelo; sí lo son las líneas rectas que dividen una superficie continua de piedra).
 3. La piedra se ve gruesa: cantos de placa visibles, puertas o frentes abiertos mostrando espesor, bordes con grosor.
 4. La piedra aparece doblada, plegada, enrollada, levantada como papel o flotando.
-${person ? AVATAR_RULE : PEOPLE_RULE}
+${person ? AVATAR_RULE : kind === "manos" ? HANDS_RULE : PEOPLE_RULE}
 8. La foto NO ocupa todo el cuadro: tiene márgenes, franjas o bordes blancos/crema/oscuros a los lados, arriba o abajo (letterboxing) o está enmarcada.
 6. Objetos claramente deformes o físicamente imposibles (muebles fusionados, geometría rota, perspectiva imposible, reflejos incoherentes). Detalles menores NO cuentan.
 ${layout === "C" || layout === "G" ? "7. NO es una textura pura de piedra a cuadro completo (se ve una habitación, mueble, grifo, objeto, borde o fondo).\n" : ""}${layout === "E" ? "7. La franja superior (30 % de la altura) NO es una zona clara, despejada y lisa donde pueda ponerse texto oscuro.\n" : ""}${layout === "A" || layout === "H" ? "7. El tercio inferior tiene detalles importantes o muy cargados (se cubrirá con un degradado oscuro o una tarjeta de texto).\n" : ""}Responde SOLO JSON: {"ok": true|false, "issues": ["falla concreta y cómo corregirla en el prompt, en inglés"]}`;
 }
 
-export async function inspectPhoto(buffer, layout, avatar = null) {
+export async function inspectPhoto(buffer, layout, avatar = null, kind = "interior") {
   try {
-    const v = await generateJson({ system: QA_SYSTEM, prompt: qaPrompt(layout, { person: Boolean(avatar) }), temperature: 0, images: avatar ? [buffer, avatar] : [buffer] });
+    const v = await generateJson({ system: QA_SYSTEM, prompt: qaPrompt(layout, { person: Boolean(avatar), kind }), temperature: 0, images: avatar ? [buffer, avatar] : [buffer] });
     return { ok: v.ok === true, issues: Array.isArray(v.issues) ? v.issues.map(String) : [] };
   } catch (e) {
     logError(`Inspección de imagen no disponible (${e.message}); se acepta con advertencia.`);
@@ -105,6 +152,7 @@ export async function trimSideBars(buffer, { maxFraction = 0.15, maxStd = 1.2 } 
  * maestro: «correcciones puntuales en lugar de regenerar a ciegas»). `budget` = { used, max } compartido por el post.
  */
 export async function generateCheckedPhoto({ slide, kb, refs = [], avatar = null, budget, index = 0, date = "x", maxAttempts = cfg.maxGenerationsPerSlide }) {
+  const kind = slide.directive?.kind ?? "interior";
   let base = buildPhotoPrompt(slide, kb, { person: Boolean(avatar) });
   // La referencia solo aporta material y lenguaje de diseño; sin esto el modelo copia la escena de la primera pieza.
   if (refs.length) base += `\n\n${avatar ? "REFERENCE IMAGE 2" : "REFERENCE IMAGE"}: use it ONLY for the stone material, color palette and design language. Show a completely DIFFERENT space, different furniture, a different camera angle and a different composition. Do NOT repeat or copy the reference scene${avatar ? "" : ", and do not include any person from it"}.`;
@@ -115,9 +163,10 @@ export async function generateCheckedPhoto({ slide, kb, refs = [], avatar = null
     if (budget.used >= budget.max) throw new BudgetError(`Tope diario de imágenes alcanzado (${budget.max}).`);
     budget.used++;
     const g = await generateImage(base + extra, inputs);
-    const t = await trimSideBars(g.buffer);
+    // Un fondo de estudio blanco y liso tiene columnas «sin ruido»: recortarlas como letterbox se comería la foto.
+    const t = kind === "interior" ? await trimSideBars(g.buffer) : { trimmed: false };
     if (t.trimmed) { log(`Se recortaron franjas laterales de la foto (${t.removed.left}px izq., ${t.removed.right}px der.).`); g.buffer = t.buffer; }
-    const qa = await inspectPhoto(g.buffer, slide.layout, avatar);
+    const qa = await inspectPhoto(g.buffer, slide.layout, avatar, slide.macroFallback ? "interior" : kind);
     if (qa.ok) {
       if (attempt > 1) log(`Foto aprobada tras ${attempt} intentos.`);
       return { buffer: g.buffer, model: g.model, attempts: attempt, qaSkipped: Boolean(qa.skipped) };
@@ -128,7 +177,9 @@ export async function generateCheckedPhoto({ slide, kb, refs = [], avatar = null
     extra = `\n\nFIX THESE PROBLEMS FROM THE PREVIOUS ATTEMPT, keeping everything else: ${qa.issues.join("; ")}`;
     // El inspector suele repetir «juntas visibles»: tras el primer rechazo se acota la superficie de piedra para que sea una sola pieza lisa.
     if (avatar) extra += " The person MUST be an exact likeness of REFERENCE IMAGE 1: copy his real facial features precisely and keep exactly the same outfit as in the reference.";
-    extra += " Make the stone feature ONE smooth, uninterrupted surface of moderate size (do not show large expanses of stone wall or stone floor) and keep every other surface non-stone.";
+    extra += kind === "interior"
+      ? " Make the stone feature ONE smooth, uninterrupted surface of moderate size (do not show large expanses of stone wall or stone floor) and keep every other surface non-stone."
+      : " Keep every stone surface ONE smooth, uninterrupted panel with no joints, no visible edges and no thickness.";
   }
   throw new Error(`La foto de la pieza ${slide.layout} no pasó el control de calidad tras ${maxAttempts} intentos: ${lastIssues.join("; ")}`);
 }

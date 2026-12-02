@@ -44,6 +44,8 @@ export const cfg = {
     imageSize: env.IMAGE_SIZE || "2K",
     imageAspect: env.IMAGE_ASPECT || "3:4",
   },
+  // Tipos de pieza opcionales. El plano con cotas queda APAGADO hasta que el cliente valide su ficha de datos (KIND_PLANO=true lo activa).
+  kinds: { plano: bool(env.KIND_PLANO, false) },
   // Oscar como avatar: aparición esporádica en las fotos (la foto de referencia se carga por Telegram con /oscar).
   avatar: {
     enabled: bool(env.AVATAR_ENABLED, true),
