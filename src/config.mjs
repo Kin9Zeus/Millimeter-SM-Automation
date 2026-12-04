@@ -24,7 +24,7 @@ export const cfg = {
   adminToken: env.ADMIN_TOKEN || "",
   maxAttemptsPerDay: 4,
   maxGenerationsPerSlide: 3, // intentos de foto por pieza (el inspector rechaza y se regenera con correcciones)
-  maxImagesPerDay: int(env.MAX_IMAGES_PER_DAY, 18), // tope duro de gasto: ~USD 0.13 por imagen
+  maxImagesPerDay: int(env.MAX_IMAGES_PER_DAY, 25), // tope duro de gasto: ~USD 0.13 por imagen
   // Precios de referencia en USD para estimar el gasto (/gasto). Son estimaciones: la factura real está en ai.studio/spend.
   pricing: {
     imageUsd: num(env.IMAGE_COST_USD, (env.IMAGE_SIZE || "2K") === "4K" ? 0.24 : 0.134),

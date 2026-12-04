@@ -63,6 +63,16 @@ export const APPLICATIONS = [
   { id: "armario", cat: "mobiliario", en: "full-height wardrobe wall with closed stone doors", spaces: ["a bedroom", "a dressing room"] },
   { id: "mueble-tv", cat: "mobiliario", en: "low media unit with closed stone fronts", spaces: ["a living room"] },
   { id: "despensa", cat: "mobiliario", en: "tall pantry wall of closed stone cabinet fronts", spaces: ["a modern kitchen"] },
+  // Variedad de mobiliario: curvo y suspendido. Siempre ebanistería (carcasa de madera) con una piel delgada de piedra en frentes y laterales.
+  { id: "isla-curva", cat: "mobiliario", en: "curved kitchen island cabinetry with a rounded front of closed stone-clad doors on a slim recessed plinth", spaces: ["a modern kitchen", "an open-plan kitchen and dining area"] },
+  { id: "vanity-colgante", cat: "mobiliario", en: "wall-mounted bathroom vanity cabinet with closed stone-clad drawer fronts, fixed to the wall with a shadow gap beneath", spaces: ["a powder room", "a primary bathroom"] },
+  { id: "vanity-curvo", cat: "mobiliario", en: "curved wall-mounted bathroom vanity cabinet with a rounded front of closed stone-clad doors", spaces: ["a spa-like bathroom", "a primary bathroom"] },
+  { id: "gabinete-curvo", cat: "mobiliario", en: "wall-hung curved cabinetry with closed rounded stone-clad doors, fixed to the wall with a shadow gap beneath", spaces: ["a hallway", "a living room", "a spa-like bathroom"] },
+  { id: "aparador-curvo", cat: "mobiliario", en: "curved sideboard with a rounded front of closed stone-clad doors on a slim recessed plinth", spaces: ["a dining room", "a living room"] },
+  { id: "consola-curva", cat: "mobiliario", en: "curved console cabinet with a rounded front of closed stone-clad doors on a slim recessed plinth", spaces: ["an entry hall", "a long hallway"] },
+  { id: "mueble-tv-colgante", cat: "mobiliario", en: "wall-mounted low media unit with closed stone-clad fronts, fixed to the wall with a shadow gap beneath", spaces: ["a living room", "a family lounge"] },
+  { id: "mesitas-colgantes", cat: "mobiliario", en: "pair of wall-mounted bedside cabinets with closed stone-clad drawer fronts, fixed to the wall with a shadow gap beneath", spaces: ["a primary bedroom", "a boutique hotel suite"] },
+  { id: "isla-vestidor", cat: "mobiliario", en: "dressing room island unit with closed stone-clad drawer fronts on a slim recessed plinth", spaces: ["a walk-in dressing room"] },
   // ---- Puertas y paneles ----
   { id: "panel-puerta", cat: "puertas", en: "full-height closed stone door panel set flush in the wall", spaces: ["a study", "a corridor", "a bedroom"] },
   { id: "puerta-doble", cat: "puertas", en: "pair of closed full-height stone doors set flush in the wall", spaces: ["a grand foyer", "a study"] },
@@ -183,6 +193,14 @@ export const NARRATIVES = [
 ];
 
 export const applicationById = new Map(APPLICATIONS.map((a) => [a.id, a]));
+
+/**
+ * Equilibrio entre muros y mobiliario. Los muros son más de un tercio del catálogo y el feed se veía como «pared tras pared»: en los temas
+ * generales (sin aplicaciones propias) el mobiliario pesa FURNITURE_BOOST veces más y la categoría de las dos últimas piezas pesa menos,
+ * para que se alternen. Con un tema de aplicaciones propias manda el tema (un post de baños muestra baños).
+ */
+export const FURNITURE_BOOST = 1.7;
+const catOf = (id) => applicationById.get(id)?.cat ?? null;
 export const narrativeById = new Map(NARRATIVES.map((n) => [n.id, n]));
 
 /** Directivas de pieza más recientes primero (de los últimos posts publicados). */
@@ -199,13 +217,13 @@ const recentPublished = (posts, n) => Object.values(posts)
  * Elige un elemento de `items` (cada uno con `.id` o string) penalizando lo usado hace poco.
  * field = campo de la directiva que lo guarda. Nunca usado → peso máximo; usado en las últimas `block` piezas → casi excluido.
  */
-function pick(items, key, field, history, taken, r, block = 3) {
+function pick(items, key, field, history, taken, r, block = 3, bias = null) {
   const weights = items.map((it) => {
     const k = key(it);
     if (taken.has(k)) return 0;
     const age = history.findIndex((d) => d[field] === k);
-    if (age === -1) return 6;
-    return age < block ? 0.15 : Math.min(age - block + 2, 5);
+    const w = age === -1 ? 6 : age < block ? 0.15 : Math.min(age - block + 2, 5);
+    return bias ? w * bias(it) : w;
   });
   // Si todo está tomado (lista corta dentro de un post), se relaja la exclusión en vez de fallar.
   const usable = weights.some((w) => w > 0) ? weights : items.map(() => 1);
@@ -238,8 +256,10 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
       const extra = { product: null, backdrop: null, angle: null, stage: null, desk: null, info: null };
       if (isStudioKind(kind)) {
         if (!product) {
-          const own = PRODUCTS.filter((p) => topicApps.includes(p.id));
-          product = pick(own.length ? own : PRODUCTS, (p) => p.id, "appId", past, taken.appId, r, 4);
+          // El plano con cotas dibuja un rectángulo: si el post lleva uno, el mueble del post no puede ser curvo.
+          const catalog = kinds.includes("plano") ? PRODUCTS.filter((p) => !p.curved) : PRODUCTS;
+          const own = catalog.filter((p) => topicApps.includes(p.id));
+          product = pick(own.length ? own : catalog, (p) => p.id, "appId", past, taken.appId, r, 4);
         }
         taken.appId.add(product.id);
         const backdrop = pick(BACKDROPS, (b) => b, "backdrop", past, taken.backdrop, r, 3);
@@ -257,7 +277,7 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
         extra.info = { variant: pick(variants.length ? variants : [{ id: "espesor" }], (v) => v.id, "infoId", past, new Set(), r, 2).id };
       }
       out.push({
-        kind, material, appId: extra.product?.id ?? null, application: null, space: null, shot: null, light: null, decor: null,
+        kind, cat: extra.product ? "mobiliario" : null, material, appId: extra.product?.id ?? null, application: null, space: null, shot: null, light: null, decor: null,
         moodId: mood.id, moodName: mood.name, style: mood.style, palette: mood.palette, archId: null, arch: null, archKey: null,
         ...extra,
       });
@@ -268,7 +288,9 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
       // Con tema, TODAS las piezas salen primero de las aplicaciones del tema (un post de baños muestra baños); agotadas, se completa con el resto.
       const own = topicApps.map((id) => applicationById.get(id)).filter((a) => a && !taken.appId.has(a.id));
       const pool = own.length ? own : APPLICATIONS;
-      app = pick(pool, (a) => a.id, "appId", past, taken.appId, r, 5);
+      const recentCats = past.slice(0, 2).map((d) => catOf(d.appId));
+      const bias = own.length ? null : (a) => (a.cat === "mobiliario" ? FURNITURE_BOOST : 1) * (recentCats.includes(a.cat) ? 0.6 : 1);
+      app = pick(pool, (a) => a.id, "appId", past, taken.appId, r, 5, bias);
       space = pick(app.spaces, (s) => s, "space", past, new Set(), r, 2);
       taken.appId.add(app.id);
     }
@@ -278,7 +300,7 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
     const material = materials.length ? pick(materials, (m) => m, "material", past, taken.material, r, 3) : null;
     taken.shot.add(shot); taken.light.add(light); taken.decor.add(decor); if (material) taken.material.add(material);
     out.push({
-      kind: "interior", material, appId: app?.id ?? null, application: app?.en ?? null, space, shot, light, decor,
+      kind: "interior", cat: app?.cat ?? null, material, appId: app?.id ?? null, application: app?.en ?? null, space, shot, light, decor,
       moodId: mood.id, moodName: mood.name, style: mood.style, palette: mood.palette,
       archId: arch?.id ?? null, arch: arch?.en ?? null, archKey: arch?.key ?? null,
     });

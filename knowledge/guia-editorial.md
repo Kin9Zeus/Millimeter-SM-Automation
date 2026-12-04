@@ -23,6 +23,7 @@ Todas las fotos deben ser física y visualmente realistas. Esto se ha corregido 
 3. **La piedra nunca debe verse gruesa.** Evita encuadres con cantos: puertas o frentes abiertos, placas en instalación, placas de canto, calibradores, bordes de boca de chimenea (usa marco metálico fino). Las puertas van cerradas. El espesor se comunica con texto, no con la imagen.
 4. Piedra plana, rígida y perfectamente instalada. Nada flota ni se deforma.
 5. Sin personas (si es imprescindible, de espaldas y fuera de foco).
+6. **Mobiliario (islas, muebles de baño, consolas, gabinetes curvos o colgados)**: es carpintería con una piel DELGADA de piedra en frentes y laterales, nunca un bloque macizo. Jamás tapas ni zócalos gruesos ni cantos de losa; el canto se ve como una línea finísima. Los frentes van cerrados. Un mueble colgado va fijado a la pared (con una sombra debajo), nunca «flotando» en el aire. En las escenas, el mobiliario alterna con los muros: no todo el feed son paredes.
 
 ## 4. Sistema de diseño (lo aplica el sistema; tú no dibujas texto)
 - Formato vertical 3:4 (1080×1440). Quiet luxury, editorial minimalista, mucho espacio negativo, fotografía tipo Architectural Digest con luz cálida natural.

@@ -8,7 +8,7 @@
 ![Gemini](https://img.shields.io/badge/Gemini-Nano%20Banana%20Pro-4285F4?logo=googlegemini&logoColor=white)
 ![Instagram API](https://img.shields.io/badge/Instagram%20API-Meta%20Graph-E4405F?logo=instagram&logoColor=white)
 ![Railway](https://img.shields.io/badge/Deploy-Railway-0B0D0E?logo=railway&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-87%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-95%20passing-brightgreen)
 ![Dependencies](https://img.shields.io/badge/dependencies-3-blue)
 ![Avatar](https://img.shields.io/badge/avatar%20de%20marca-identidad%20%2B%20vestuario-8A6F4E)
 ![Status](https://img.shields.io/badge/status-en%20producci%C3%B3n-success)
@@ -24,7 +24,7 @@
     <td align="center"><b>1 post / día</b><br/><sub>sin intervención humana</sub></td>
     <td align="center"><b>3 barreras</b><br/><sub>contra la alucinación</sub></td>
     <td align="center"><b>14 layouts</b><br/><sub>× 6 temas de color</sub></td>
-    <td align="center"><b>96 temas</b><br/><sub>sobre hechos verificados</sub></td>
+    <td align="center"><b>103 temas</b><br/><sub>sobre hechos verificados</sub></td>
     <td align="center"><b>20 comandos</b><br/><sub>de control por Telegram</sub></td>
     <td align="center"><b>3 dependencias</b><br/><sub>de runtime</sub></td>
   </tr>
@@ -167,6 +167,7 @@ Variar la escena y el diseño gráfico no bastaba: si todas las fotos son un int
 
 - **Las cifras no las pone el modelo.** Las barras de la infografía y la ficha del plano usan constantes de código que una prueba compara con `facts.json`. Las cotas del plano son **medidas de referencia de un diseño ilustrativo** (el plano lo rotula así): ninguna es una especificación de MILLIMETER, que fabrica todo a medida.
 - **Un mueble por post.** Si un carrusel lleva una foto de estudio y un plano, muestran el mismo mueble.
+- **Mobiliario con piedra delgada.** Islas (también curvas), muebles de baño (también colgados), consolas, aparadores y gabinetes curvos colgados de la pared: siempre carpintería con un revestimiento de piedra de pocos milímetros, nunca un bloque. El prompt, el inspector y los reintentos lo exigen; el plano con cotas no usa piezas curvas.
 - **Cada tipo tiene su propio control de calidad.** El inspector del estudio no confunde el fondo blanco con un borde, el de las manos exige que no se vea rostro, torso ni cantos, y el recorte de franjas laterales y la referencia de la primera pieza solo se aplican a los interiores.
 - **Política de IA.** Los textos no pueden hablar de «nuestro taller», instaladores, cantera ni «así se instala»; las manos nunca muestran un proceso. Oscar solo aparece en los interiores. Una idea del cliente (`/idea`, `/forzar`) siempre es un interior.
 
@@ -205,7 +206,7 @@ Tipografía: *Cormorant Garamond* y *Montserrat* (SIL OFL 1.1), embebidas para r
 |---|---|
 | [`knowledge/facts.json`](knowledge/facts.json) | Única fuente de datos afirmables (brochure + web oficial). |
 | [`knowledge/guia-editorial.md`](knowledge/guia-editorial.md) | Marca, sistema de diseño, estructura del caption, copy y tono. |
-| [`knowledge/topics.json`](knowledge/topics.json) | Banco de 96 temas (cada aplicación, cada frente de huella, cada límite de la piedra tradicional, cada canal de contacto y cada material autorizado tienen los suyos); se elige el menos usado recientemente. Son ángulos distintos sobre los mismos hechos: ninguno añade datos. |
+| [`knowledge/topics.json`](knowledge/topics.json) | Banco de 103 temas (cada aplicación, cada frente de huella, cada límite de la piedra tradicional, cada canal de contacto y cada material autorizado tienen los suyos); se elige el menos usado recientemente. Son ángulos distintos sobre los mismos hechos: ninguno añade datos. |
 | [`knowledge/materiales.json`](knowledge/materiales.json) | Los 9 materiales del catálogo y su descripción visual genérica. |
 
 El **caption** sigue un esqueleto fijo del cliente: titular · problema · solución · 4 viñetas · tagline · CTA + contacto · banderas de los países · máx. 5 hashtags.
@@ -261,7 +262,7 @@ Tres comandos de solo lectura que dan visibilidad sin pasar por los logs del ser
 
 | | |
 |---|---|
-| 🧪 **87 tests** con `node --test` | Validador, motor de diseño (los 14 layouts × temas × espejo renderizados de verdad), variedad, ideas, avatar, Telegram, métricas, salud y gasto. |
+| 🧪 **95 tests** con `node --test` | Validador, motor de diseño (los 14 layouts × temas × espejo renderizados de verdad), variedad, ideas, avatar, Telegram, métricas, salud y gasto. |
 | ⚙️ **CI en cada push y PR** | GitHub Actions instala con `npm ci` sobre el *lockfile* exacto y corre la suite completa ([`ci.yml`](.github/workflows/ci.yml)). |
 | 🤖 **Dependabot** | Un PR agrupado por tipo de actualización, sin saltos de versión mayor automáticos ([`dependabot.yml`](.github/dependabot.yml)). |
 | 🔐 **Política de seguridad** | Reporte privado de vulnerabilidades y alcance definido en [`SECURITY.md`](SECURITY.md). Ninguna credencial ni foto privada entra al repositorio. |
@@ -294,7 +295,7 @@ El servicio expone `/health` para el *healthcheck* y reinicia automáticamente a
 | `DATA_DIR` | ✅ en Railway | `/data` (Volume). |
 | `ADMIN_TOKEN` | recomendada | Habilita `/admin/*`; cadena larga y aleatoria. |
 | `IMAGE_ASPECT`, `IMAGE_SIZE` | no | `3:4` y `2K`. |
-| `MAX_IMAGES_PER_DAY` | no | Tope duro de imágenes generadas por día (18). |
+| `MAX_IMAGES_PER_DAY` | no | Tope duro de imágenes generadas por día (25). |
 | `MONTHLY_BUDGET_USD` | no | Presupuesto mensual estimado: avisa al 80 % y 100 % (0 = sin avisos). |
 | `IMAGE_COST_USD`, `TEXT_CALL_USD`, `INSPECT_CALL_USD` | no | Precios de referencia para `/gasto` (0.134 / 0.035 / 0.005). |
 | `TZ_NAME`, `POST_HOUR`, `POST_MINUTE` | no | Por defecto `America/Bogota`, 10:00. |
@@ -314,7 +315,7 @@ npm run once -- --whoami          # verifica el token de Meta
 npm run once -- --content         # solo plan y textos (centavos)
 npm run once -- --dry --count 3   # plan + fotos + composición, sin publicar (~USD 0.4–1)
 railway run npm run avatar:base -- ruta/foto.jpg   # sube la foto base de Oscar al Volume de producción
-npm test                          # 87 tests: validación, diseño, variedad, ideas, avatar, Telegram, métricas, salud, gasto
+npm test                          # 95 tests: validación, diseño, variedad, ideas, avatar, Telegram, métricas, salud, gasto
 ```
 
 ## 🗂️ Estructura
@@ -351,7 +352,7 @@ npm test                          # 87 tests: validación, diseño, variedad, id
 │   └── upload-avatar.mjs  # sube la foto base del avatar (PUT /admin/avatar)
 ├── knowledge/          # base de conocimiento y guía editorial
 ├── assets/fonts/       # tipografía de marca (OFL)
-├── test/               # node --test (87 tests)
+├── test/               # node --test (95 tests)
 ├── .github/            # CI y Dependabot
 └── railway.json
 ```
