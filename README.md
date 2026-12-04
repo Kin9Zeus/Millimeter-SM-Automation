@@ -295,7 +295,7 @@ El servicio expone `/health` para el *healthcheck* y reinicia automáticamente a
 | `DATA_DIR` | ✅ en Railway | `/data` (Volume). |
 | `ADMIN_TOKEN` | recomendada | Habilita `/admin/*`; cadena larga y aleatoria. |
 | `IMAGE_ASPECT`, `IMAGE_SIZE` | no | `3:4` y `2K`. |
-| `MAX_IMAGES_PER_DAY` | no | Tope duro de imágenes generadas por día (18). |
+| `MAX_IMAGES_PER_DAY` | no | Tope duro de imágenes generadas por día (25). |
 | `MONTHLY_BUDGET_USD` | no | Presupuesto mensual estimado: avisa al 80 % y 100 % (0 = sin avisos). |
 | `IMAGE_COST_USD`, `TEXT_CALL_USD`, `INSPECT_CALL_USD` | no | Precios de referencia para `/gasto` (0.134 / 0.035 / 0.005). |
 | `TZ_NAME`, `POST_HOUR`, `POST_MINUTE` | no | Por defecto `America/Bogota`, 10:00. |
