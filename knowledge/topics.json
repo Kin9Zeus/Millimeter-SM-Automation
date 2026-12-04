@@ -97,6 +97,13 @@
     {"id":"mat-cream-travertine","titulo":"Cream Travertine: la misma piedra, de 1 a 5 mm","tipo":"material","facts":["materiales-1","materiales-2","concepto-5"],"espesor":"1 a 5 mm","dato_grande":[],"espacios":[],"materials":["Cream Travertine"]},
     {"id":"mat-verdi-alpi","titulo":"Verdi Alpi: la misma piedra, de 1 a 5 mm","tipo":"material","facts":["materiales-1","concepto-5"],"espesor":"1 a 5 mm","dato_grande":[],"espacios":[],"materials":["Verdi Alpi"]},
     {"id":"mat-sahara-noir","titulo":"Sahara Noir: la misma piedra, de 1 a 5 mm","tipo":"material","facts":["materiales-1","concepto-5"],"espesor":"1 a 5 mm","dato_grande":[],"espacios":[],"materials":["Sahara Noir"]},
-    {"id":"mat-pietra-grey","titulo":"Pietra Grey: la misma piedra, de 1 a 5 mm","tipo":"material","facts":["materiales-1","concepto-5"],"espesor":"1 a 5 mm","dato_grande":[],"espacios":[],"materials":["Pietra Grey"]}
+    {"id":"mat-pietra-grey","titulo":"Pietra Grey: la misma piedra, de 1 a 5 mm","tipo":"material","facts":["materiales-1","concepto-5"],"espesor":"1 a 5 mm","dato_grande":[],"espacios":[],"materials":["Pietra Grey"]},
+    {"id":"isla-curva","titulo":"Islas de cocina con frente curvo","tipo":"aplicacion","facts":["app-mobiliario","app-curvas","concepto-2"],"espesor":"1 mm","dato_grande":["1 mm"],"espacios":[],"apps":["isla-curva","isla"]},
+    {"id":"vanity-colgante","titulo":"Muebles de baño suspendidos, con piedra de 1 a 5 mm","tipo":"aplicacion","facts":["app-mobiliario","peso-5"],"espesor":"1 a 5 mm","dato_grande":[],"espacios":[],"apps":["vanity-colgante","vanity-curvo"]},
+    {"id":"gabinetes-curvos","titulo":"Gabinetes curvos colgados de la pared","tipo":"aplicacion","facts":["app-curvas","app-mobiliario","peso-4"],"espesor":"1 mm","dato_grande":[],"espacios":[],"apps":["gabinete-curvo","vanity-curvo","mueble-tv-colgante"]},
+    {"id":"aparadores-curvos","titulo":"Aparadores y consolas de frente curvo","tipo":"aplicacion","facts":["app-curvas","app-mobiliario","concepto-2"],"espesor":"1 mm","dato_grande":[],"espacios":[],"apps":["aparador-curvo","consola-curva","consola"]},
+    {"id":"muebles-suspendidos","titulo":"Muebles suspendidos: menos peso, más ligereza","tipo":"aplicacion","facts":["app-mobiliario","peso-2","peso-4"],"espesor":"5 mm","dato_grande":["15–20 kg/m²"],"espacios":[],"apps":["mueble-tv-colgante","mesitas-colgantes","vanity-colgante","gabinete-curvo"]},
+    {"id":"isla-vestidor","titulo":"Cajones de piedra en el vestidor","tipo":"aplicacion","facts":["app-mobiliario","peso-2"],"espesor":"1 mm","dato_grande":[],"espacios":[],"apps":["isla-vestidor","armario"]},
+    {"id":"frentes-abren-cierran","titulo":"Frentes de piedra que abren y cierran","tipo":"aplicacion","facts":["app-mobiliario","app-puertas","peso-2"],"espesor":"1 y 5 mm","dato_grande":[],"espacios":[],"apps":["aparador","isla","vanity","consola","mueble-bar","mesitas","armario","mueble-tv"]}
   ]
 }
