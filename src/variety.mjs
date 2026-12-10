@@ -1,5 +1,6 @@
 import { FLIPPABLE, THEMED, THEME_IDS } from "./compose.mjs";
 import { rng } from "./design.mjs";
+import { FINISHES } from "./luxury.mjs";
 import { ANGLES, BACKDROPS, DESKS, PLANO_ANGLE, PRODUCTS, STAGES, infoVariantsFor, isStudioKind } from "./kinds.mjs";
 
 // Variedad visual y editorial DETERMINISTA. El modelo de lenguaje tiende a repetir «salón con roble y latón, plano frontal» y los mismos
@@ -73,6 +74,11 @@ export const APPLICATIONS = [
   { id: "mueble-tv-colgante", cat: "mobiliario", en: "wall-mounted low media unit with closed stone-clad fronts, fixed to the wall with a shadow gap beneath", spaces: ["a living room", "a family lounge"] },
   { id: "mesitas-colgantes", cat: "mobiliario", en: "pair of wall-mounted bedside cabinets with closed stone-clad drawer fronts, fixed to the wall with a shadow gap beneath", spaces: ["a primary bedroom", "a boutique hotel suite"] },
   { id: "isla-vestidor", cat: "mobiliario", en: "dressing room island unit with closed stone-clad drawer fronts on a slim recessed plinth", spaces: ["a walk-in dressing room"] },
+  // Ebanistería de lujo: frentes planos y curvos; la piedra son SOLO los frentes (tapa, laterales y zócalo, del acabado).
+  { id: "comoda", cat: "mobiliario", en: "chest of drawers with four closed stone-clad drawer fronts on a slim recessed plinth", spaces: ["a primary bedroom", "a walk-in dressing room"] },
+  { id: "credenza-alta", cat: "mobiliario", en: "tall credenza with closed full-height stone-clad doors on a slim recessed plinth", spaces: ["a dining room", "a living room"] },
+  { id: "zapatero", cat: "mobiliario", en: "tall entry cabinet with closed full-height stone-clad doors on a slim recessed plinth", spaces: ["a double-height entry hall", "a private foyer"] },
+  { id: "mueble-bar-curvo", cat: "mobiliario", en: "curved bar cabinet with a rounded front of closed stone-clad doors on a slim recessed plinth", spaces: ["a lounge", "a dining room"] },
   // ---- Puertas y paneles ----
   { id: "panel-puerta", cat: "puertas", en: "full-height closed stone door panel set flush in the wall", spaces: ["a study", "a corridor", "a bedroom"] },
   { id: "puerta-doble", cat: "puertas", en: "pair of closed full-height stone doors set flush in the wall", spaces: ["a grand foyer", "a study"] },
@@ -243,7 +249,7 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
   const history = directiveHistory(posts);
   const mood = pick(MOODS, (m) => m.id, "moodId", history, new Set(), r, 3);
   const arch = free ? null : pick(ARCHITECTURES, (a) => a.id, "archId", history, new Set(), r, 3);
-  const taken = { appId: new Set(), shot: new Set(), light: new Set(), material: new Set(), decor: new Set(), backdrop: new Set(), angle: new Set(), stage: new Set(), desk: new Set() };
+  const taken = { appId: new Set(), shot: new Set(), light: new Set(), material: new Set(), decor: new Set(), backdrop: new Set(), angle: new Set(), stage: new Set(), desk: new Set(), finish: new Set() };
   const out = [];
   let product = null; // un mueble por post: sus piezas de estudio y de plano muestran el mismo
   for (let i = 0; i < count; i++) {
@@ -253,7 +259,7 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
       // Piezas que no son un interior: la escena la fija el código (fondo, plano de cámara, escritorio, gráfico); el modelo solo redacta.
       const material = materials.length ? pick(materials, (m) => m, "material", past, taken.material, r, 3) : null;
       if (material) taken.material.add(material);
-      const extra = { product: null, backdrop: null, angle: null, stage: null, desk: null, info: null };
+      const extra = { product: null, backdrop: null, angle: null, stage: null, desk: null, info: null, finishId: null, finish: null };
       if (isStudioKind(kind)) {
         if (!product) {
           // El plano con cotas dibuja un rectángulo: si el post lleva uno, el mueble del post no puede ser curvo.
@@ -265,9 +271,10 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
         const backdrop = pick(BACKDROPS, (b) => b, "backdrop", past, taken.backdrop, r, 3);
         const angle = kind === "plano" ? PLANO_ANGLE : pick(ANGLES, (a) => a, "angle", past, taken.angle, r, 3);
         const stage = kind === "plano" ? STAGES[0] : pick(STAGES, (st) => st, "stage", past, taken.stage, r, 2);
-        taken.backdrop.add(backdrop); taken.angle.add(angle); taken.stage.add(stage);
+        const fin = pick(FINISHES, (f) => f.id, "finishId", past, taken.finish, r, 3);
+        taken.backdrop.add(backdrop); taken.angle.add(angle); taken.stage.add(stage); taken.finish.add(fin.id);
         extra.product = { id: product.id, name: product.name, en: product.en, ...product.dims, doors: product.doors, drawers: product.drawers, base: product.base };
-        Object.assign(extra, { backdrop, angle, stage });
+        Object.assign(extra, { backdrop, angle, stage, finishId: fin.id, finish: fin.en });
       } else if (kind === "manos") {
         const desk = pick(DESKS, (d) => d, "desk", past, taken.desk, r, 3);
         taken.desk.add(desk);
@@ -294,13 +301,16 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
       space = pick(app.spaces, (s) => s, "space", past, new Set(), r, 2);
       taken.appId.add(app.id);
     }
+    // Mobiliario: acabado de lujo elegido por código (carcasa, tapa y zócalo que NO son de piedra), sin repetir lo reciente.
+    const fin = app?.cat === "mobiliario" ? pick(FINISHES, (f) => f.id, "finishId", past, taken.finish, r, 3) : null;
+    if (fin) taken.finish.add(fin.id);
     const shot = pick(SHOTS, (s) => s, "shot", past, taken.shot, r, 4);
     const light = pick(LIGHTS, (l) => l, "light", past, taken.light, r, 4);
     const decor = pick(DECOR, (d) => d, "decor", past, taken.decor, r, 4);
     const material = materials.length ? pick(materials, (m) => m, "material", past, taken.material, r, 3) : null;
     taken.shot.add(shot); taken.light.add(light); taken.decor.add(decor); if (material) taken.material.add(material);
     out.push({
-      kind: "interior", cat: app?.cat ?? null, material, appId: app?.id ?? null, application: app?.en ?? null, space, shot, light, decor,
+      kind: "interior", cat: app?.cat ?? null, material, appId: app?.id ?? null, application: app?.en ?? null, space, shot, light, decor, finishId: fin?.id ?? null, finish: fin?.en ?? null,
       moodId: mood.id, moodName: mood.name, style: mood.style, palette: mood.palette,
       archId: arch?.id ?? null, arch: arch?.en ?? null, archKey: arch?.key ?? null,
     });
