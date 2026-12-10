@@ -148,7 +148,8 @@ export async function inspectPhoto(buffer, layout, avatar = null, kind = "interi
       const issues = Array.isArray(v.issues) ? v.issues.map(String) : [];
       let ok = v.ok === true;
       // La auditoría de espesor manda: si el inspector da el visto bueno pero marca la piedra como «gruesa», se rechaza igualmente.
-      const grosor = audit ? (String(v.grosor ?? "").toLowerCase().startsWith("grue") ? "grueso" : "delgado") : null;
+      const g = String(v.grosor ?? "").toLowerCase();
+      const grosor = audit ? (g.startsWith("grue") ? "grueso" : g.startsWith("delg") ? "delgado" : "sin dato") : null;
       if (grosor === "grueso" && ok) { ok = false; issues.push("The stone reads thicker than a 1–5 mm cladding: keep the stone ONLY on the closed fronts as a thin continuous skin, with the top, sides and plinth in wood, lacquer or metal, and no visible stone edge, overhang or slab."); }
       return { ok, issues, ...(audit ? { grosor } : {}) };
     } catch (e) {
@@ -207,7 +208,7 @@ export async function generateCheckedPhoto({ slide, kb, refs = [], avatar = null
     const qa = await inspectPhoto(g.buffer, slide.layout, avatar, slide.macroFallback ? "interior" : kind, !slide.macroFallback && isFurnitureSlide(slide));
     if (qa.ok) {
       if (attempt > 1) log(`Foto aprobada tras ${attempt} intentos.`);
-      if (qa.grosor) log(`Auditoría de espesor del mueble: ${qa.grosor}.`);
+      if (qa.grosor) log(`Auditoría de espesor del mueble: ${qa.grosor}${qa.grosor === "sin dato" ? " (el inspector no devolvió el campo)" : ""}.`);
       return { buffer: g.buffer, model: g.model, attempts: attempt, qaSkipped: Boolean(qa.skipped), ...(qa.grosor ? { grosor: qa.grosor } : {}) };
     }
     lastIssues = qa.issues;

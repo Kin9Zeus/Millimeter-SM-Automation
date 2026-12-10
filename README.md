@@ -194,7 +194,7 @@ Catorce layouts de marca (doce para foto y dos propios del plano técnico y de l
 
 Cada layout con fondo propio admite seis **temas de color dentro de la paleta de marca** (crema, lino, arena, travertino, café y café profundo) y cuatro admiten **espejo**: los layouts producen decenas de presentaciones distintas sin salirse de la identidad. Tema y espejo también los decide el código, evitando lo usado en las últimas piezas.
 
-**Variedad visual decidida por código, no por el modelo.** Un feed generado por IA tiende a repetirse (mismo salón, mismo roble, mismo plano frontal). Por eso [`variety.mjs`](src/variety.mjs) fija, para cada pieza, la **aplicación** de la piedra (una de las 8 oficiales, en 52 variantes), el **espacio**, el **plano** (16), la **luz** (14) y el **material**, y para cada post el **ambiente** (16 estilos con su paleta), la **arquitectura** (15 lenguajes: mediterránea, colonial, brutalista suave, loft, hacienda…) y un **objeto de decorado** por pieza (16), penalizando lo usado en los últimos 10 posts. Aplicación, espacio, material, plano y luz los exige el validador; la arquitectura y el decorado se **añaden a la escena por código**, así que no dependen de que el modelo obedezca. Las texturas planas (layouts C y G) quedan como recurso ocasional.
+**Variedad visual decidida por código, no por el modelo.** Un feed generado por IA tiende a repetirse (mismo salón, mismo roble, mismo plano frontal). Por eso [`variety.mjs`](src/variety.mjs) fija, para cada pieza, la **aplicación** de la piedra (una de las 8 oficiales, en 65 variantes), el **espacio**, el **plano** (16), la **luz** (14) y el **material**, y para cada post el **ambiente** (16 estilos con su paleta), la **arquitectura** (15 lenguajes: mediterránea, colonial, brutalista suave, loft, hacienda…) y un **objeto de decorado** por pieza (16), penalizando lo usado en los últimos 10 posts. Aplicación, espacio, material, plano y luz los exige el validador; la arquitectura y el decorado se **añaden a la escena por código**, así que no dependen de que el modelo obedezca. Las texturas planas (layouts C y G) quedan como recurso ocasional.
 
 **La idea también se presenta distinto.** Además del tema, cada post recibe una **estructura editorial** (pregunta y respuesta, un dato protagonista, antes y después, afirmación breve, invitación al profesional, la escena habla, creencia y realidad, detalle constructivo, cómo trabajamos, cifras frente a frente), elegida según el tipo de tema y sin repetir las últimas. Cambia el gancho, el orden y el enfoque del texto, nunca los hechos.
 
@@ -262,7 +262,7 @@ Tres comandos de solo lectura que dan visibilidad sin pasar por los logs del ser
 
 | | |
 |---|---|
-| 🧪 **103 tests** con `node --test` | Validador, motor de diseño (los 14 layouts × temas × espejo renderizados de verdad), variedad, ideas, avatar, Telegram, métricas, salud y gasto. |
+| 🧪 **105 tests** con `node --test` | Validador, motor de diseño (los 14 layouts × temas × espejo renderizados de verdad), variedad, ideas, avatar, Telegram, métricas, salud y gasto. |
 | ⚙️ **CI en cada push y PR** | GitHub Actions instala con `npm ci` sobre el *lockfile* exacto y corre la suite completa ([`ci.yml`](.github/workflows/ci.yml)). |
 | 🤖 **Dependabot** | Un PR agrupado por tipo de actualización, sin saltos de versión mayor automáticos ([`dependabot.yml`](.github/dependabot.yml)). |
 | 🔐 **Política de seguridad** | Reporte privado de vulnerabilidades y alcance definido en [`SECURITY.md`](SECURITY.md). Ninguna credencial ni foto privada entra al repositorio. |
@@ -315,7 +315,7 @@ npm run once -- --whoami          # verifica el token de Meta
 npm run once -- --content         # solo plan y textos (centavos)
 npm run once -- --dry --count 3   # plan + fotos + composición, sin publicar (~USD 0.4–1)
 railway run npm run avatar:base -- ruta/foto.jpg   # sube la foto base de Oscar al Volume de producción
-npm test                          # 103 tests: validación, diseño, variedad, ideas, avatar, Telegram, métricas, salud, gasto
+npm test                          # 105 tests: validación, diseño, variedad, ideas, avatar, Telegram, métricas, salud, gasto
 ```
 
 ## 🗂️ Estructura
@@ -353,7 +353,7 @@ npm test                          # 103 tests: validación, diseño, variedad, i
 │   └── upload-avatar.mjs  # sube la foto base del avatar (PUT /admin/avatar)
 ├── knowledge/          # base de conocimiento y guía editorial
 ├── assets/fonts/       # tipografía de marca (OFL)
-├── test/               # node --test (103 tests)
+├── test/               # node --test (105 tests)
 ├── .github/            # CI y Dependabot
 └── railway.json
 ```

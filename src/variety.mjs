@@ -1,7 +1,7 @@
 import { FLIPPABLE, THEMED, THEME_IDS } from "./compose.mjs";
 import { rng } from "./design.mjs";
-import { FINISHES } from "./luxury.mjs";
-import { ANGLES, BACKDROPS, DESKS, PLANO_ANGLE, PRODUCTS, STAGES, infoVariantsFor, isStudioKind } from "./kinds.mjs";
+import { FINISHES, finishPhrase } from "./luxury.mjs";
+import { ANGLES, BACKDROPS, DESKS, PLANO_ANGLE, PRODUCTS, STAGES, infoVariantsFor, isStudioKind, productById } from "./kinds.mjs";
 
 // Variedad visual y editorial DETERMINISTA. El modelo de lenguaje tiende a repetir «salón con roble y latón, plano frontal» y los mismos
 // ganchos de texto; por eso la aplicación, el espacio, el plano, la luz, el ambiente, la arquitectura, el decorado, la estructura editorial
@@ -251,7 +251,8 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
   const arch = free ? null : pick(ARCHITECTURES, (a) => a.id, "archId", history, new Set(), r, 3);
   const taken = { appId: new Set(), shot: new Set(), light: new Set(), material: new Set(), decor: new Set(), backdrop: new Set(), angle: new Set(), stage: new Set(), desk: new Set(), finish: new Set() };
   const out = [];
-  let product = null; // un mueble por post: sus piezas de estudio y de plano muestran el mismo
+  let product = null; // un mueble por post: sus piezas de estudio y de plano muestran el mismo (y con el mismo acabado)
+  let studioFinish = null;
   for (let i = 0; i < count; i++) {
     const past = [...out.slice().reverse(), ...history];
     const kind = free ? "interior" : kinds[i] ?? "interior";
@@ -268,13 +269,13 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
           product = pick(own.length ? own : catalog, (p) => p.id, "appId", past, taken.appId, r, 4);
         }
         taken.appId.add(product.id);
+        if (!studioFinish) { studioFinish = pick(FINISHES, (f) => f.id, "finishId", past, taken.finish, r, 3); taken.finish.add(studioFinish.id); }
         const backdrop = pick(BACKDROPS, (b) => b, "backdrop", past, taken.backdrop, r, 3);
         const angle = kind === "plano" ? PLANO_ANGLE : pick(ANGLES, (a) => a, "angle", past, taken.angle, r, 3);
         const stage = kind === "plano" ? STAGES[0] : pick(STAGES, (st) => st, "stage", past, taken.stage, r, 2);
-        const fin = pick(FINISHES, (f) => f.id, "finishId", past, taken.finish, r, 3);
-        taken.backdrop.add(backdrop); taken.angle.add(angle); taken.stage.add(stage); taken.finish.add(fin.id);
+        taken.backdrop.add(backdrop); taken.angle.add(angle); taken.stage.add(stage);
         extra.product = { id: product.id, name: product.name, en: product.en, ...product.dims, doors: product.doors, drawers: product.drawers, base: product.base };
-        Object.assign(extra, { backdrop, angle, stage, finishId: fin.id, finish: fin.en });
+        Object.assign(extra, { backdrop, angle, stage, finishId: studioFinish.id, finish: finishPhrase(studioFinish, product.base) });
       } else if (kind === "manos") {
         const desk = pick(DESKS, (d) => d, "desk", past, taken.desk, r, 3);
         taken.desk.add(desk);
@@ -303,6 +304,7 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
     }
     // Mobiliario: acabado de lujo elegido por código (carcasa, tapa y zócalo que NO son de piedra), sin repetir lo reciente.
     const fin = app?.cat === "mobiliario" ? pick(FINISHES, (f) => f.id, "finishId", past, taken.finish, r, 3) : null;
+    const finBase = productById.get(app?.id)?.base ?? (/wall-(mounted|hung)/.test(app?.en ?? "") ? "wall" : "plinth");
     if (fin) taken.finish.add(fin.id);
     const shot = pick(SHOTS, (s) => s, "shot", past, taken.shot, r, 4);
     const light = pick(LIGHTS, (l) => l, "light", past, taken.light, r, 4);
@@ -310,7 +312,7 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
     const material = materials.length ? pick(materials, (m) => m, "material", past, taken.material, r, 3) : null;
     taken.shot.add(shot); taken.light.add(light); taken.decor.add(decor); if (material) taken.material.add(material);
     out.push({
-      kind: "interior", cat: app?.cat ?? null, material, appId: app?.id ?? null, application: app?.en ?? null, space, shot, light, decor, finishId: fin?.id ?? null, finish: fin?.en ?? null,
+      kind: "interior", cat: app?.cat ?? null, material, appId: app?.id ?? null, application: app?.en ?? null, space, shot, light, decor, finishId: fin?.id ?? null, finish: fin ? finishPhrase(fin, finBase) : null,
       moodId: mood.id, moodName: mood.name, style: mood.style, palette: mood.palette,
       archId: arch?.id ?? null, arch: arch?.en ?? null, archKey: arch?.key ?? null,
     });

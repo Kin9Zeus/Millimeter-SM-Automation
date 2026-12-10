@@ -62,6 +62,7 @@ function slideSpec(role, layout, i, d) {
     dir = isTexture(layout)
       ? `\n     → MATERIAL (obligatorio): ${mat}.`
       : `\n     → ESCENA OBLIGATORIA (variedad del feed): ${mat}; ${d.application ? `scene.stone_application = «${d.application}» (cópialo literal); scene.space debe EMPEZAR por «${d.space}» y añadir la arquitectura` : "aplicación y espacio los define la idea del cliente"}; scene.camera = «${d.shot}» y scene.light = «${d.light}» (cópialos literal). Ambiente ${d.moodName} (${d.style}), paleta (${d.palette}): en furniture_and_materials describe piezas CONCRETAS de mobiliario, textiles y objetos con esos colores (no copies la lista de la paleta). ${d.arch ? `La arquitectura («${d.arch}») y el objeto de decorado («${d.decor}») se AÑADEN solos a la escena: no los repitas ni los contradigas (nada de otro estilo arquitectónico).` : `El objeto de decorado («${d.decor}») se AÑADE solo a la escena: no lo repitas.`} La piedra sigue siendo la protagonista y una aplicación real (mueble, muro, ducha, techo…), nunca una muestra plana.`;
+    if (d.cat === "mobiliario" && !isTexture(layout)) dir += "\n     → MOBILIARIO: en scene.furniture_and_materials NO describas tapa, encimera, laterales ni zócalo de mármol o piedra, ni cascada ni losa; solo los frentes cerrados son de piedra delgada (la tapa y el zócalo son de madera, laca o metal).";
   }
   return `  ${i + 1}. rol «${role}» · layout ${layout} (${LAYOUTS[layout]})${extra}\n     → ${ROLE_BRIEF[role]}${dir}`;
 }

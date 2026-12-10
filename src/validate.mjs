@@ -10,6 +10,9 @@ const FORBIDDEN = [
   /\bnuestr[oa]s?\s+(?:taller(?:es)?|instaladores|artesanos|cantera|f[aá]brica)\b/i, /\bas[ií]\s+(?:se\s+)?(?:instala|fabrica|corta|labra)\b/i,
 ];
 
+// Mueble con piedra donde no debe: encimera/tapa/laterales/zócalo de mármol o piedra, cascada o losa.
+export const FURNITURE_STONE = /\b(?:marble|stone|travertine)\s+(?:counter\s?top|worktop|work\s?top|top|tabletop|plinth|base|sides?|ends?|legs?)\b|\bwaterfall\b|\bslab\b|\bmonolith/i;
+
 const numbersIn = (s) => (String(s).match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
 
 export function normalize(s) {
@@ -84,6 +87,9 @@ export function validatePlan(plan, ctx) {
     {
       const m = stripNegations(sc).match(/\b(open door|open doors|puerta abierta|edge of the slab|slab edge|thick|cantos?)\b/i);
       if (m) p.push(`${tag}: la escena menciona «${m[0]}»: no puede mostrar cantos ni espesor (regla de realismo). Reformula sin esa idea.`);
+      // En un mueble, solo los frentes son de piedra: ni tapa, encimera, laterales o zócalo de piedra, ni cascada ni losa (ahí aparece la losa de 2–3 cm).
+      const f = d?.cat === "mobiliario" ? stripNegations({ furniture_and_materials: sc.furniture_and_materials, space: sc.space }).match(FURNITURE_STONE) : null;
+      if (f) p.push(`${tag}: en un mueble solo los frentes cerrados son de piedra; la escena menciona «${f[0]}». Describe la tapa, los laterales y el zócalo en madera, laca o metal.`);
     }
   });
 
