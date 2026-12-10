@@ -3,6 +3,8 @@ import { PHOTO_BRIEF } from "./compose.mjs";
 import { cfg, log, logError } from "./config.mjs";
 import { generateImage, generateJson } from "./gemini.mjs";
 import { saveRejected } from "./image.mjs";
+import { LUXURY_RULES, finishLine, thicknessClause } from "./luxury.mjs";
+import { productById } from "./kinds.mjs";
 import { applicationById } from "./variety.mjs";
 
 // Bloque REALISM RULES del prompt maestro del cliente: va en TODOS los prompts de imagen.
@@ -13,10 +15,10 @@ const REALISM_RULES =
 // Mobiliario (islas, muebles de baño, consolas, gabinetes curvos o colgados…): es ebanistería con una PIEL delgada de piedra, nunca un bloque.
 // Sin esto el modelo dibuja un monolito macizo de mármol (no se ve ningún canto, así que el inspector de cantos no lo detecta).
 const FURNITURE_RULES =
-  "REALISM RULES: The piece is cabinetry with a wooden carcass, NEVER a solid block, slab or monolith of stone, with no thick top and no stone plinth. Its closed doors, drawer fronts and sides are clad in thin stone cladding only a few millimetres thick: each front reads as one continuous surface with uninterrupted veining, never tiles or multiple slabs, with no visible lines, seams or joints except the hairline gaps between separate closed doors and drawers. " +
+  "REALISM RULES: The piece is cabinetry with a wooden carcass, NEVER a solid block, slab or monolith of stone, with no thick top and no stone plinth. ONLY its closed doors and drawer fronts are clad in thin stone cladding only a few millimetres thick (between 1 and 5 mm): each front reads as one continuous surface with uninterrupted veining, never tiles or multiple slabs, with no visible lines, seams or joints except the hairline gaps between separate closed doors and drawers. The top, the sides and the plinth are NOT stone. " +
   "Rigid, perfectly installed stone (curved only as a finished cladding on a rigid curved form) with no visible stone edges, no cut edges and no thickness visible anywhere. " +
   "No bending, folding, peeling, rolling, paper-like or floating stone. Doors and cabinet fronts are closed. " +
-  "A wall-mounted piece is fixed flush to the wall with a soft shadow gap beneath it, never floating in the air.";
+  "A wall-mounted piece is fixed flush to the wall with a soft shadow gap beneath it, never floating in the air. " + LUXURY_RULES;
 const NO_PEOPLE = "No people, no hands.";
 /** Pieza de mobiliario (los planes guardados antes de existir `cat` se reconocen por su appId). */
 export const isFurnitureSlide = (slide) => slide.directive?.cat === "mobiliario" || applicationById.get(slide.directive?.appId)?.cat === "mobiliario";
@@ -58,7 +60,7 @@ function kindPrompt(slide, mat, brief) {
   const camera = slide.simplified ? "perfectly straight-on frontal view at mid-height of the piece" : p.base === "wall" ? d.angle.replace("at plinth height", "at mid-height") : d.angle;
   return [
     STUDIO_STYLE,
-    `SUBJECT: a ${p.en}. It is cabinetry with a wooden carcass; only its closed fronts (and the top, if it has one) are clad in thin stone cladding only a few millimetres thick, ONE continuous surface of ${mat.nombre} (${mat.look}) with uninterrupted veining, never a solid block of stone; every other part (plinth, legs, carcass) is matte painted wood or black steel, NOT stone. All doors and drawers are CLOSED and flush, with no handles or only tiny flush pulls. ${p.base === "wall" ? "The piece is complete, entirely inside the frame, and hangs on the backdrop wall, fixed to it, with the floor visible beneath it." : "The piece is complete, entirely inside the frame and stands on the floor."}`,
+    `SUBJECT: a ${p.en}. It is cabinetry with a wooden carcass; ONLY its closed fronts are clad in thin stone cladding only a few millimetres thick, ONE continuous surface of ${mat.nombre} (${mat.look}) with uninterrupted veining, never a solid block of stone. ${thicknessClause(productById.get(p.id))} ${finishLine(slide)} Every other part (top, sides, plinth, legs, carcass) is wood, lacquer or metal, NEVER stone. All doors and drawers are CLOSED and flush, with no handles or only tiny flush pulls. ${p.base === "wall" ? "The piece is complete, entirely inside the frame, and hangs on the backdrop wall, fixed to it, with the floor visible beneath it." : "The piece is complete, entirely inside the frame and stands on the floor."}`,
     `BACKDROP: ${d.backdrop}. STAGING: ${d.stage}. Nothing else in the frame.`,
     `COMPOSITION: ${brief} Camera: ${camera}.`,
     FURNITURE_RULES, NO_PEOPLE, STUDIO_NO_TEXT,
@@ -85,14 +87,20 @@ export function buildPhotoPrompt(slide, kb, { person = false } = {}) {
     `${STYLE}`,
     `COMPOSITION: ${brief} Camera: ${camera}.`,
     `SCENE: ${s.space}. ${s.furniture_and_materials}. Light: ${s.light}. ${furniture
-      ? `The ${s.stone_application} is bespoke cabinetry with a wooden carcass: its closed doors, drawer fronts and sides are clad in thin stone cladding only a few millimetres thick, ONE continuous surface of ${mat.nombre} (${mat.look}), veining uninterrupted across each front, never a solid block of stone. The cabinetry is the hero but stays a furniture piece of normal proportions.`
+      ? `The ${s.stone_application} is bespoke cabinetry with a wooden carcass: only its closed doors and drawer fronts are clad in thin stone cladding only a few millimetres thick, ONE continuous surface of ${mat.nombre} (${mat.look}), veining uninterrupted across each front, never a solid block of stone. ${thicknessClause(productById.get(slide.directive?.appId))} ${finishLine(slide)} The top, sides and plinth are NOT stone. The cabinetry is the hero but stays a furniture piece of normal proportions.`
       : `The ${s.stone_application} is ONE single giant continuous panel of ${mat.nombre} (${mat.look}), floor to ceiling and side to side, veining uninterrupted: absolutely no joints, seams or divisions.`} Every other surface (floor, ceiling, walls, any worktop that is not part of the cabinetry) is NOT stone: use warm oak wood and smooth plaster, so no stone joints or tile grids appear anywhere in the frame.`,
     furniture ? FURNITURE_RULES : REALISM_RULES, person ? PERSON_RULES : NO_PEOPLE, NO_TEXT, slide.directive?.palette ? `${slide.directive.style ? `Interior style: ${slide.directive.style}. ` : ""}Palette: ${slide.directive.palette}.` : PALETTE,
   ].join("\n\n");
 }
 
-// Regla central del cliente: la piedra es una lámina delgada, jamás un bloque. Un monolito macizo no enseña cantos, por eso se pide explícitamente.
-const THICK_BLOCK = "Un mueble o superficie se ve como un BLOQUE macizo de piedra (monolito, losa gruesa, isla o consola «de una sola pieza» de mármol), o su tapa, zócalo o canto se ven gruesos (más de ~1 cm de espesor aparente). La piedra debe verse como un revestimiento delgado sobre un mueble de carpintería.";
+// Regla central del cliente: la piedra es una lámina de 1 a 5 mm, jamás un bloque ni una losa tradicional (2–3 cm). Un modelo de visión no mide
+// milímetros, pero sí reconoce las marcas de la piedra gruesa: voladizos, cantos biselados o en inglete, cascadas, zócalos y tapas de piedra.
+const THICK_BLOCK = "El mueble se ve como un BLOQUE macizo de piedra o como piedra tradicional de 2–3 cm: una tapa de piedra (con voladizo, canto biselado, redondeado o en inglete), un lateral o canto «en cascada», un zócalo o pedestal de piedra, una isla o consola «de una sola pieza» de mármol, o cualquier canto, remate o grosor de piedra que se vea de más de unos pocos milímetros. La piedra debe verse como un revestimiento delgado (1 a 5 mm) solo en los frentes de un mueble de carpintería; la tapa, los laterales y el zócalo son de madera, laca o metal.";
+const LUXURY_LOOK = "El mueble NO se ve de lujo: frentes con veta repetida, impresa o de aspecto laminado, rendijas desiguales o puertas desalineadas, tiradores voluminosos, proporciones toscas o aspecto de plástico o de mueble prefabricado.";
+/** ¿Esta inspección audita el espesor del mueble? (mobiliario en estudio o interior de mueble; no muros, texturas ni manos). */
+export const auditsThickness = (layout, { kind = "interior", furniture = false } = {}) => kind === "estudio" || kind === "plano" || (furniture && layout !== "C" && layout !== "G" && kind !== "manos");
+const AUDIT_LINE = `AUDITORÍA DE ESPESOR (obligatoria): en "grosor" responde "grueso" si la piedra parece más gruesa que un revestimiento de 1 a 5 mm (es decir, si cumple la falla 9) y "delgado" si no.\n`;
+const JSON_TAIL = (audit) => `Responde SOLO JSON: {"ok": true|false, "issues": ["falla concreta y cómo corregirla en el prompt, en inglés"]${audit ? ', "grosor": "delgado"|"grueso"' : ""}}`;
 
 const QA_SYSTEM ="Eres un inspector de calidad de fotografía de arquitectura para una marca de piedra natural de lujo. Rechazas solo fallas que un espectador notaría claramente al ver la publicación en el feed: los detalles menores de herrajes, texturas o sombras NO son motivo de rechazo.";
 
@@ -107,10 +115,11 @@ function studioQaPrompt(layout, kind) {
 3. La piedra se ve gruesa (cantos de placa visibles), o hay puertas o cajones abiertos mostrando espesor.
 4. La piedra aparece doblada, plegada, enrollada o flotando (un mueble fijado a la pared con una sombra debajo NO está flotando; sí lo está una pieza de piedra desprendida del mueble).
 9. ${THICK_BLOCK}
+10. ${LUXURY_LOOK}
 5. Hay personas, manos o figuras.
 6. Objetos claramente deformes o físicamente imposibles (geometría rota, perspectiva imposible, reflejos incoherentes). Detalles menores NO cuentan.
 7. El mueble aparece CORTADO por el borde del cuadro, o NO está sobre un fondo de estudio liso (se ve una habitación, paredes con detalles u otros muebles).
-${kind === "plano" ? "8. La vista no es frontal (perspectiva muy inclinada) o el mueble ocupa casi todo el alto del cuadro: debe verse centrado, entero y con mucho fondo vacío alrededor.\n" : ""}${layout === "E" ? "8. La franja superior (30 % de la altura) NO es una zona clara, despejada y lisa donde pueda ponerse texto oscuro.\n" : ""}Responde SOLO JSON: {"ok": true|false, "issues": ["falla concreta y cómo corregirla en el prompt, en inglés"]}`;
+${kind === "plano" ? "8. La vista no es frontal (perspectiva muy inclinada) o el mueble ocupa casi todo el alto del cuadro: debe verse centrado, entero y con mucho fondo vacío alrededor.\n" : ""}${layout === "E" ? "8. La franja superior (30 % de la altura) NO es una zona clara, despejada y lisa donde pueda ponerse texto oscuro.\n" : ""}${AUDIT_LINE}${JSON_TAIL(true)}`;
 }
 
 const HANDS_RULE = "5. Deben verse ÚNICAMENTE una o dos manos y antebrazos. Rechaza si se ve un rostro, una cabeza, un torso u otra persona, si hay más de dos manos, o si las manos son deformes (dedos de más o de menos, dedos fusionados, articulaciones imposibles).";
@@ -122,20 +131,32 @@ export function qaPrompt(layout, { person = false, kind = "interior", furniture 
 1. Hay texto, letras, números, logotipos o marcas de agua visibles.
 2. Las superficies de piedra muestran juntas, líneas de unión, baldosas, retículas o varias placas (las vetas naturales NO son juntas, ni las rendijas finas entre puertas o cajones cerrados de un mueble, ni el encuentro pared-suelo; sí lo son las líneas rectas que dividen una superficie continua de piedra).
 3. La piedra se ve gruesa: cantos de placa visibles, puertas o frentes abiertos mostrando espesor, bordes con grosor.
-4. La piedra aparece doblada, plegada, enrollada, levantada como papel o flotando (un mueble fijado a la pared con una sombra debajo NO está flotando; sí lo está una pieza de piedra desprendida del mueble o de la pared).${furniture && layout !== "C" && layout !== "G" && kind !== "manos" ? "\n9. " + THICK_BLOCK : ""}
+4. La piedra aparece doblada, plegada, enrollada, levantada como papel o flotando (un mueble fijado a la pared con una sombra debajo NO está flotando; sí lo está una pieza de piedra desprendida del mueble o de la pared).${auditsThickness(layout, { kind, furniture }) ? "\n9. " + THICK_BLOCK + "\n10. " + LUXURY_LOOK : ""}
 ${person ? AVATAR_RULE : kind === "manos" ? HANDS_RULE : PEOPLE_RULE}
 8. La foto NO ocupa todo el cuadro: tiene márgenes, franjas o bordes blancos/crema/oscuros a los lados, arriba o abajo (letterboxing) o está enmarcada.
 6. Objetos claramente deformes o físicamente imposibles (muebles fusionados, geometría rota, perspectiva imposible, reflejos incoherentes). Detalles menores NO cuentan.
-${layout === "C" || layout === "G" ? "7. NO es una textura pura de piedra a cuadro completo (se ve una habitación, mueble, grifo, objeto, borde o fondo).\n" : ""}${layout === "E" ? "7. La franja superior (30 % de la altura) NO es una zona clara, despejada y lisa donde pueda ponerse texto oscuro.\n" : ""}${layout === "A" || layout === "H" ? "7. El tercio inferior tiene detalles importantes o muy cargados (se cubrirá con un degradado oscuro o una tarjeta de texto).\n" : ""}Responde SOLO JSON: {"ok": true|false, "issues": ["falla concreta y cómo corregirla en el prompt, en inglés"]}`;
+${layout === "C" || layout === "G" ? "7. NO es una textura pura de piedra a cuadro completo (se ve una habitación, mueble, grifo, objeto, borde o fondo).\n" : ""}${layout === "E" ? "7. La franja superior (30 % de la altura) NO es una zona clara, despejada y lisa donde pueda ponerse texto oscuro.\n" : ""}${layout === "A" || layout === "H" ? "7. El tercio inferior tiene detalles importantes o muy cargados (se cubrirá con un degradado oscuro o una tarjeta de texto).\n" : ""}${auditsThickness(layout, { kind, furniture }) ? AUDIT_LINE : ""}${JSON_TAIL(auditsThickness(layout, { kind, furniture }))}`;
 }
 
-export async function inspectPhoto(buffer, layout, avatar = null, kind = "interior", furniture = false) {
-  try {
-    const v = await generateJson({ system: QA_SYSTEM, prompt: qaPrompt(layout, { person: Boolean(avatar), kind, furniture }), temperature: 0, images: avatar ? [buffer, avatar] : [buffer] });
-    return { ok: v.ok === true, issues: Array.isArray(v.issues) ? v.issues.map(String) : [] };
-  } catch (e) {
-    logError(`Inspección de imagen no disponible (${e.message}); se acepta con advertencia.`);
-    return { ok: true, issues: [], skipped: true };
+export async function inspectPhoto(buffer, layout, avatar = null, kind = "interior", furniture = false, judge = generateJson) {
+  const audit = auditsThickness(layout, { kind, furniture });
+  // Un mueble no se da por bueno sin auditoría de espesor: si el inspector falla, se reintenta una vez antes de aceptar con advertencia.
+  const tries = audit ? 2 : 1;
+  for (let n = 1; n <= tries; n++) {
+    try {
+      const v = await judge({ system: QA_SYSTEM, prompt: qaPrompt(layout, { person: Boolean(avatar), kind, furniture }), temperature: 0, images: avatar ? [buffer, avatar] : [buffer] });
+      const issues = Array.isArray(v.issues) ? v.issues.map(String) : [];
+      let ok = v.ok === true;
+      // La auditoría de espesor manda: si el inspector da el visto bueno pero marca la piedra como «gruesa», se rechaza igualmente.
+      const g = String(v.grosor ?? "").toLowerCase();
+      const grosor = audit ? (g.startsWith("grue") ? "grueso" : g.startsWith("delg") ? "delgado" : "sin dato") : null;
+      if (grosor === "grueso" && ok) { ok = false; issues.push("The stone reads thicker than a 1–5 mm cladding: keep the stone ONLY on the closed fronts as a thin continuous skin, with the top, sides and plinth in wood, lacquer or metal, and no visible stone edge, overhang or slab."); }
+      return { ok, issues, ...(audit ? { grosor } : {}) };
+    } catch (e) {
+      if (n < tries) { logError(`Inspección de imagen no disponible (${e.message}); se reintenta.`); continue; }
+      logError(`Inspección de imagen no disponible (${e.message}); se acepta con advertencia.`);
+      return { ok: true, issues: [], skipped: true };
+    }
   }
 }
 
@@ -187,7 +208,8 @@ export async function generateCheckedPhoto({ slide, kb, refs = [], avatar = null
     const qa = await inspectPhoto(g.buffer, slide.layout, avatar, slide.macroFallback ? "interior" : kind, !slide.macroFallback && isFurnitureSlide(slide));
     if (qa.ok) {
       if (attempt > 1) log(`Foto aprobada tras ${attempt} intentos.`);
-      return { buffer: g.buffer, model: g.model, attempts: attempt, qaSkipped: Boolean(qa.skipped) };
+      if (qa.grosor) log(`Auditoría de espesor del mueble: ${qa.grosor}${qa.grosor === "sin dato" ? " (el inspector no devolvió el campo)" : ""}.`);
+      return { buffer: g.buffer, model: g.model, attempts: attempt, qaSkipped: Boolean(qa.skipped), ...(qa.grosor ? { grosor: qa.grosor } : {}) };
     }
     lastIssues = qa.issues;
     try { saveRejected(date, index + 1, g.buffer); } catch { /* diagnóstico opcional */ }
@@ -195,7 +217,7 @@ export async function generateCheckedPhoto({ slide, kb, refs = [], avatar = null
     extra = `\n\nFIX THESE PROBLEMS FROM THE PREVIOUS ATTEMPT, keeping everything else: ${qa.issues.join("; ")}`;
     // El inspector suele repetir «juntas visibles»: tras el primer rechazo se acota la superficie de piedra para que sea una sola pieza lisa.
     if (avatar) extra += " The person MUST be an exact likeness of REFERENCE IMAGE 1: copy his real facial features precisely and keep exactly the same outfit as in the reference.";
-    const thin = " The stone must read as thin cladding only a few millimetres thick over a wooden cabinet, never a solid block: no visible edges, no thick top, no stone plinth.";
+    const thin = " The stone must read as thin cladding 1 to 5 mm thick, ONLY on the closed fronts of a wooden cabinet, never a solid block: no visible edges, no overhang, no thick top, and the top, sides and plinth are wood, lacquer or metal, NOT stone.";
     extra += kind === "interior"
       ? (isFurnitureSlide(slide)
         ? " Keep the cabinetry a normal-proportioned furniture piece with each front clad in ONE smooth, uninterrupted layer of thin stone cladding, and keep every other surface non-stone." + thin

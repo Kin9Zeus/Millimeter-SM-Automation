@@ -34,8 +34,8 @@ export const isStudioKind = (kind) => kind === "estudio" || kind === "plano";
  */
 export const PRODUCTS = [
   { id: "aparador", name: "aparador", en: "low sideboard with three closed full-height stone doors on a slim recessed plinth", dims: { w: 1800, h: 750, d: 450 }, doors: 3, drawers: 0, base: "plinth" },
-  { id: "isla", name: "isla de cocina", en: "freestanding kitchen island with four closed stone-fronted doors on a slim recessed plinth and a stone top", dims: { w: 2400, h: 900, d: 1000 }, doors: 4, drawers: 0, base: "plinth" },
-  { id: "vanity", name: "mueble de baño", en: "bathroom vanity cabinet with two closed stone doors on a slim recessed plinth and a stone top, no sink and no taps visible", dims: { w: 1200, h: 850, d: 500 }, doors: 2, drawers: 0, base: "plinth" },
+  { id: "isla", name: "isla de cocina", en: "freestanding kitchen island with four closed stone-fronted doors on a slim recessed plinth and a slim top that is not stone", dims: { w: 2400, h: 900, d: 1000 }, doors: 4, drawers: 0, base: "plinth" },
+  { id: "vanity", name: "mueble de baño", en: "bathroom vanity cabinet with two closed stone doors on a slim recessed plinth and a slim top that is not stone, no sink and no taps visible", dims: { w: 1200, h: 850, d: 500 }, doors: 2, drawers: 0, base: "plinth" },
   { id: "consola", name: "consola", en: "console cabinet with two closed stone doors on four slim black steel legs", dims: { w: 1400, h: 800, d: 350 }, doors: 2, drawers: 0, base: "legs" },
   { id: "mesitas", name: "mesita de noche", en: "single bedside cabinet with two closed stone drawer fronts on a slim recessed plinth", dims: { w: 500, h: 450, d: 400 }, doors: 0, drawers: 2, base: "plinth" },
   { id: "mueble-bar", name: "mueble bar", en: "tall bar cabinet with two closed stone doors on a slim recessed plinth", dims: { w: 1000, h: 1100, d: 450 }, doors: 2, drawers: 0, base: "plinth" },
@@ -43,7 +43,7 @@ export const PRODUCTS = [
   { id: "armario", name: "armario", en: "freestanding wardrobe with two closed full-height stone doors on a slim recessed plinth", dims: { w: 1000, h: 2100, d: 600 }, doors: 2, drawers: 0, base: "plinth" },
   // ---- Variedad de mobiliario (curvo y suspendido). Misma regla: el mueble es ebanistería con una piel DELGADA de piedra, nunca un bloque. ----
   // `curved`: el plano con cotas dibuja un rectángulo, así que las piezas curvas no se usan en ese tipo. `base: "wall"`: fijado a la pared, sin patas ni zócalo.
-  { id: "isla-curva", name: "isla de cocina curva", en: "freestanding curved kitchen island whose rounded front is made of four closed stone-clad doors, on a slim recessed plinth and a stone top", dims: { w: 2600, h: 900, d: 1100 }, doors: 4, drawers: 0, base: "plinth", curved: true },
+  { id: "isla-curva", name: "isla de cocina curva", en: "freestanding curved kitchen island whose rounded front is made of four closed stone-clad doors, on a slim recessed plinth and a slim top that is not stone", dims: { w: 2600, h: 900, d: 1100 }, doors: 4, drawers: 0, base: "plinth", curved: true },
   { id: "vanity-colgante", name: "mueble de baño suspendido", en: "wall-mounted bathroom vanity cabinet with two closed stone-clad drawer fronts, fixed to the wall with a soft shadow gap beneath, no sink and no taps visible", dims: { w: 1000, h: 500, d: 480 }, doors: 0, drawers: 2, base: "wall" },
   { id: "vanity-curvo", name: "mueble de baño curvo suspendido", en: "curved wall-mounted bathroom vanity cabinet with a rounded front of closed stone-clad doors, fixed to the wall with a soft shadow gap beneath, no sink and no taps visible", dims: { w: 1200, h: 500, d: 450 }, doors: 2, drawers: 0, base: "wall", curved: true },
   { id: "gabinete-curvo", name: "gabinete curvo colgado", en: "wall-hung curved cabinet with two closed rounded stone-clad doors, fixed to the wall with a soft shadow gap beneath", dims: { w: 1200, h: 600, d: 350 }, doors: 2, drawers: 0, base: "wall", curved: true },
@@ -52,6 +52,21 @@ export const PRODUCTS = [
   { id: "mueble-tv-colgante", name: "mueble de TV suspendido", en: "wall-mounted low media unit with three closed stone-clad fronts, fixed to the wall with a soft shadow gap beneath", dims: { w: 2000, h: 400, d: 400 }, doors: 3, drawers: 0, base: "wall" },
   { id: "mesitas-colgantes", name: "mesita de noche colgada", en: "single wall-mounted bedside cabinet with two closed stone-clad drawer fronts, fixed to the wall with a soft shadow gap beneath", dims: { w: 500, h: 250, d: 350 }, doors: 0, drawers: 2, base: "wall" },
   { id: "isla-vestidor", name: "isla de vestidor", en: "dressing room island unit with four closed stone-clad drawer fronts on a slim recessed plinth", dims: { w: 1800, h: 900, d: 700 }, doors: 0, drawers: 4, base: "plinth" },
+  // ---- Variedad y lujo: ebanistería de frentes planos o curvos. Solo los FRENTES son de piedra; tapa, laterales y zócalo, del acabado. ----
+  { id: "comoda", name: "cómoda", en: "chest of four closed stone-clad drawer fronts of equal height on a slim recessed plinth", dims: { w: 1200, h: 900, d: 500 }, doors: 0, drawers: 4, base: "plinth" },
+  { id: "credenza-alta", name: "credenza alta", en: "tall credenza with four closed full-height stone-clad doors on a slim recessed plinth", dims: { w: 1600, h: 1400, d: 450 }, doors: 4, drawers: 0, base: "plinth" },
+  { id: "zapatero", name: "mueble de recibidor", en: "tall entry cabinet with two closed full-height stone-clad doors on a slim recessed plinth", dims: { w: 900, h: 1800, d: 350 }, doors: 2, drawers: 0, base: "plinth" },
+  // ---- Diseño: siluetas con forma (pastilla, media luna, ondulado, cilindro, óvalo, cóncavo, arcos, volúmenes escalonados). `design: true` pesa más. ----
+  // La forma está en la silueta, nunca en el espesor: sigue siendo carpintería con una piel delgada solo en los frentes.
+  { id: "isla-pildora", name: "isla de cocina en forma de pastilla", en: "freestanding pill-shaped kitchen island with a fully rounded front and ends made of five closed stone-clad doors, on a slim recessed plinth and a slim top that is not stone", dims: { w: 2800, h: 900, d: 1100 }, doors: 5, drawers: 0, base: "plinth", curved: true, design: true },
+  { id: "consola-media-luna", name: "consola de media luna", en: "demilune console cabinet with a convex half-moon front of two closed stone-clad doors on a slim recessed plinth", dims: { w: 1200, h: 850, d: 400 }, doors: 2, drawers: 0, base: "plinth", curved: true, design: true },
+  { id: "aparador-ondulado", name: "aparador ondulado", en: "serpentine sideboard whose front flows in one gentle S-curve across four closed stone-clad doors, on a slim recessed plinth", dims: { w: 2000, h: 800, d: 500 }, doors: 4, drawers: 0, base: "plinth", curved: true, design: true },
+  { id: "mueble-cilindrico", name: "mueble bar cilíndrico", en: "cylindrical bar cabinet shaped like a short column, with a fully curved front of two closed stone-clad doors on a slim recessed plinth", dims: { w: 700, h: 1200, d: 700 }, doors: 2, drawers: 0, base: "plinth", curved: true, design: true },
+  { id: "mesita-ovoide", name: "mesita de noche ovalada", en: "oval bedside cabinet with a rounded front of two closed stone-clad drawer fronts on a slim recessed plinth", dims: { w: 550, h: 500, d: 400 }, doors: 0, drawers: 2, base: "plinth", curved: true, design: true },
+  { id: "vanity-concavo", name: "mueble de baño cóncavo suspendido", en: "wall-mounted bathroom vanity cabinet with a concave curved front of two closed stone-clad drawer fronts, fixed to the wall with a soft shadow gap beneath, no sink and no taps visible", dims: { w: 1100, h: 450, d: 450 }, doors: 0, drawers: 2, base: "wall", curved: true, design: true },
+  { id: "credenza-arcos", name: "credenza de arcos", en: "credenza with three closed arch-topped stone-clad doors of identical shape, on a slim recessed plinth", dims: { w: 1800, h: 900, d: 450 }, doors: 3, drawers: 0, base: "plinth", design: true },
+  { id: "composicion-escalonada", name: "composición escalonada colgada", en: "wall-mounted composition of three staggered cabinet volumes of different heights with closed stone-clad fronts, fixed to the wall with a soft shadow gap beneath", dims: { w: 1800, h: 900, d: 350 }, doors: 3, drawers: 0, base: "wall", design: true },
+  { id: "mueble-bar-curvo", name: "mueble bar curvo", en: "curved bar cabinet with a rounded front of two closed stone-clad doors on a slim recessed plinth", dims: { w: 1200, h: 1100, d: 450 }, doors: 2, drawers: 0, base: "plinth", curved: true },
 ];
 export const productById = new Map(PRODUCTS.map((p) => [p.id, p]));
 const PRODUCT_APPS = new Set(PRODUCTS.map((p) => p.id));
@@ -64,6 +79,10 @@ export const BACKDROPS = [
   "white seamless backdrop with a soft diagonal window-light shadow falling across the floor",
   "white seamless backdrop on a glossy white floor with a faint soft reflection of the piece",
   "very light grey seamless studio backdrop with an even soft light",
+  "pale warm limewash plaster backdrop, plain and seamless, with soft diffuse gallery light",
+  "soft greige seamless backdrop with a very gentle gradient of light and a soft contact shadow",
+  "pale sand-coloured seamless backdrop lit by soft window light from the side",
+  "bright white seamless backdrop with a long soft shadow of a window frame falling across the floor",
 ];
 export const ANGLES = [
   "straight-on frontal view at mid-height of the piece, symmetrical",
@@ -80,6 +99,10 @@ export const STAGES = [
   "one small ceramic vase with a single dry branch stands on top of the piece",
   "one slim table lamp with a linen shade stands on top of the piece",
   "one low bronze tray with a small candle stands on top of the piece",
+  "one small sculptural bronze object stands on top of the piece",
+  "a low stack of two plain linen-bound books with no lettering and a small ceramic bowl stand on top of the piece",
+  "one slim glass vase with a single white flower stem stands on top of the piece",
+  "one small round bronze dish with a single smooth pebble stands on top of the piece",
 ];
 
 /** Mesas de trabajo del profesional: solo manos y antebrazos; la muestra siempre de frente para que no se vea ningún canto. */
