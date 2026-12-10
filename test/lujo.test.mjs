@@ -223,3 +223,24 @@ test("el validador rechaza que la escena de un mueble pida tapa, laterales o zó
   // En un muro no aplica (una pared de piedra puede tener un «stone top» en otra parte de la escena).
   assert.ok(!validatePlan(mk("warm oak floor, a marble countertop with a waterfall edge"), ctx("muros")).problems.some((x) => /solo los frentes/.test(x)));
 });
+
+test("las piezas de diseño (silueta con forma) existen como aplicación y como mueble, siguen la regla de piel delgada y pesan más que las cajas lisas", () => {
+  const design = PRODUCTS.filter((p) => p.design);
+  assert.ok(design.length >= 8);
+  for (const p of design) {
+    const a = applicationById.get(p.id);
+    assert.ok(a, `${p.id} como aplicación`); assert.equal(a.cat, "mobiliario"); assert.match(a.en, /closed/); assert.match(p.en, /closed/);
+    assert.doesNotMatch(a.en + p.en, /\b(solid|block|slab|monolith|chunky|waterfall|thick|open)\b/i, p.id);
+    if (p.base === "wall") { assert.match(p.en, /wall-mounted/); assert.match(a.en, /wall-mounted/); }
+    assert.match(buildPhotoPrompt(interiorSlide(dirFor(p.id, "interior", `d-${p.id}`)), kb), new RegExp(`${p.curved ? "1" : "1 to 5"} mm thick in reality`), p.id);
+  }
+  // En un feed sin tema, los muebles de diseño salen más de lo que les tocaría por número.
+  const cnt = { design: 0, plain: 0 };
+  for (let n = 0; n < 400; n++) {
+    const d = chooseDirectives({ count: 1, posts: {}, seed: `ds-${n}`, kinds: ["interior"], materials: MATS })[0];
+    if (d.cat !== "mobiliario") continue;
+    cnt[productById.get(d.appId)?.design ? "design" : "plain"]++;
+  }
+  const share = cnt.design / (cnt.design + cnt.plain), nominal = design.length / FURNITURE_APPS.length;
+  assert.ok(share > nominal, `diseño ${(share * 100).toFixed(0)} % de los muebles frente a ${(nominal * 100).toFixed(0)} % nominal`);
+});

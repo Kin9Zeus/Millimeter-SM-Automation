@@ -28,6 +28,8 @@ export const FINISHES = [
   { id: "roble-acanalado", name: "roble acanalado", body: "fluted pale oak top and sides", metal: "pale oak", hardware: "push-latch fronts with no handles" },
   { id: "bronce", name: "bronce oscuro", body: "slim top and frame in blackened bronze", metal: "blackened bronze", hardware: "push-latch fronts with no handles" },
   { id: "ebano", name: "nogal ébano", body: "ebonised walnut top and sides with a fine pronounced grain", metal: "brushed brass", hardware: "push-latch fronts with no handles" },
+  { id: "verde-bosque", name: "laca verde bosque", body: "deep forest-green lacquer top and sides", metal: "brushed brass", hardware: "push-latch fronts with no handles" },
+  { id: "marfil-bronce", name: "laca marfil y bronce", body: "ivory lacquer top and sides with a fine blackened-bronze trim line around the top", metal: "blackened bronze", hardware: "push-latch fronts with no handles" },
   { id: "roble-claro", name: "roble claro", body: "pale natural oak top and sides", metal: "matte black steel", hardware: "recessed finger grooves cut into the wood instead of handles" },
 ];
 export const finishById = new Map(FINISHES.map((f) => [f.id, f]));

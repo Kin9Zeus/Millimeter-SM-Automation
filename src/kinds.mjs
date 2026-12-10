@@ -56,6 +56,16 @@ export const PRODUCTS = [
   { id: "comoda", name: "cómoda", en: "chest of four closed stone-clad drawer fronts of equal height on a slim recessed plinth", dims: { w: 1200, h: 900, d: 500 }, doors: 0, drawers: 4, base: "plinth" },
   { id: "credenza-alta", name: "credenza alta", en: "tall credenza with four closed full-height stone-clad doors on a slim recessed plinth", dims: { w: 1600, h: 1400, d: 450 }, doors: 4, drawers: 0, base: "plinth" },
   { id: "zapatero", name: "mueble de recibidor", en: "tall entry cabinet with two closed full-height stone-clad doors on a slim recessed plinth", dims: { w: 900, h: 1800, d: 350 }, doors: 2, drawers: 0, base: "plinth" },
+  // ---- Diseño: siluetas con forma (pastilla, media luna, ondulado, cilindro, óvalo, cóncavo, arcos, volúmenes escalonados). `design: true` pesa más. ----
+  // La forma está en la silueta, nunca en el espesor: sigue siendo carpintería con una piel delgada solo en los frentes.
+  { id: "isla-pildora", name: "isla de cocina en forma de pastilla", en: "freestanding pill-shaped kitchen island with a fully rounded front and ends made of five closed stone-clad doors, on a slim recessed plinth and a slim top that is not stone", dims: { w: 2800, h: 900, d: 1100 }, doors: 5, drawers: 0, base: "plinth", curved: true, design: true },
+  { id: "consola-media-luna", name: "consola de media luna", en: "demilune console cabinet with a convex half-moon front of two closed stone-clad doors on a slim recessed plinth", dims: { w: 1200, h: 850, d: 400 }, doors: 2, drawers: 0, base: "plinth", curved: true, design: true },
+  { id: "aparador-ondulado", name: "aparador ondulado", en: "serpentine sideboard whose front flows in one gentle S-curve across four closed stone-clad doors, on a slim recessed plinth", dims: { w: 2000, h: 800, d: 500 }, doors: 4, drawers: 0, base: "plinth", curved: true, design: true },
+  { id: "mueble-cilindrico", name: "mueble bar cilíndrico", en: "cylindrical bar cabinet shaped like a short column, with a fully curved front of two closed stone-clad doors on a slim recessed plinth", dims: { w: 700, h: 1200, d: 700 }, doors: 2, drawers: 0, base: "plinth", curved: true, design: true },
+  { id: "mesita-ovoide", name: "mesita de noche ovalada", en: "oval bedside cabinet with a rounded front of two closed stone-clad drawer fronts on a slim recessed plinth", dims: { w: 550, h: 500, d: 400 }, doors: 0, drawers: 2, base: "plinth", curved: true, design: true },
+  { id: "vanity-concavo", name: "mueble de baño cóncavo suspendido", en: "wall-mounted bathroom vanity cabinet with a concave curved front of two closed stone-clad drawer fronts, fixed to the wall with a soft shadow gap beneath, no sink and no taps visible", dims: { w: 1100, h: 450, d: 450 }, doors: 0, drawers: 2, base: "wall", curved: true, design: true },
+  { id: "credenza-arcos", name: "credenza de arcos", en: "credenza with three closed arch-topped stone-clad doors of identical shape, on a slim recessed plinth", dims: { w: 1800, h: 900, d: 450 }, doors: 3, drawers: 0, base: "plinth", design: true },
+  { id: "composicion-escalonada", name: "composición escalonada colgada", en: "wall-mounted composition of three staggered cabinet volumes of different heights with closed stone-clad fronts, fixed to the wall with a soft shadow gap beneath", dims: { w: 1800, h: 900, d: 350 }, doors: 3, drawers: 0, base: "wall", design: true },
   { id: "mueble-bar-curvo", name: "mueble bar curvo", en: "curved bar cabinet with a rounded front of two closed stone-clad doors on a slim recessed plinth", dims: { w: 1200, h: 1100, d: 450 }, doors: 2, drawers: 0, base: "plinth", curved: true },
 ];
 export const productById = new Map(PRODUCTS.map((p) => [p.id, p]));
@@ -90,9 +100,9 @@ export const STAGES = [
   "one slim table lamp with a linen shade stands on top of the piece",
   "one low bronze tray with a small candle stands on top of the piece",
   "one small sculptural bronze object stands on top of the piece",
-  "a low stack of two art books and a small ceramic bowl stand on top of the piece",
+  "a low stack of two plain linen-bound books with no lettering and a small ceramic bowl stand on top of the piece",
   "one slim glass vase with a single white flower stem stands on top of the piece",
-  "a pair of small brass candlesticks stands on top of the piece",
+  "one small round bronze dish with a single smooth pebble stands on top of the piece",
 ];
 
 /** Mesas de trabajo del profesional: solo manos y antebrazos; la muestra siempre de frente para que no se vea ningún canto. */

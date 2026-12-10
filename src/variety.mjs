@@ -79,6 +79,15 @@ export const APPLICATIONS = [
   { id: "credenza-alta", cat: "mobiliario", en: "tall credenza with closed full-height stone-clad doors on a slim recessed plinth", spaces: ["a dining room", "a living room"] },
   { id: "zapatero", cat: "mobiliario", en: "tall entry cabinet with closed full-height stone-clad doors on a slim recessed plinth", spaces: ["a double-height entry hall", "a private foyer"] },
   { id: "mueble-bar-curvo", cat: "mobiliario", en: "curved bar cabinet with a rounded front of closed stone-clad doors on a slim recessed plinth", spaces: ["a lounge", "a dining room"] },
+  // Diseño: siluetas con forma. Misma regla: carpintería con piel delgada solo en los frentes cerrados.
+  { id: "isla-pildora", cat: "mobiliario", en: "pill-shaped kitchen island with a fully rounded front and ends of closed stone-clad doors on a slim recessed plinth", spaces: ["a modern kitchen", "an open-plan kitchen and dining area"] },
+  { id: "consola-media-luna", cat: "mobiliario", en: "demilune console cabinet with a convex half-moon front of closed stone-clad doors on a slim recessed plinth", spaces: ["an entry hall", "a long hallway"] },
+  { id: "aparador-ondulado", cat: "mobiliario", en: "serpentine sideboard with a front that flows in one gentle S-curve across closed stone-clad doors on a slim recessed plinth", spaces: ["a dining room", "a living room"] },
+  { id: "mueble-cilindrico", cat: "mobiliario", en: "cylindrical bar cabinet shaped like a short column, with a fully curved front of closed stone-clad doors on a slim recessed plinth", spaces: ["a lounge", "a living room"] },
+  { id: "mesita-ovoide", cat: "mobiliario", en: "oval bedside cabinet with a rounded front of closed stone-clad drawer fronts on a slim recessed plinth", spaces: ["a primary bedroom", "a boutique hotel suite"] },
+  { id: "vanity-concavo", cat: "mobiliario", en: "wall-mounted bathroom vanity cabinet with a concave curved front of closed stone-clad drawer fronts, fixed to the wall with a shadow gap beneath", spaces: ["a spa-like bathroom", "a primary bathroom"] },
+  { id: "credenza-arcos", cat: "mobiliario", en: "credenza with three closed arch-topped stone-clad doors of identical shape on a slim recessed plinth", spaces: ["a dining room", "a living room"] },
+  { id: "composicion-escalonada", cat: "mobiliario", en: "wall-mounted composition of three staggered cabinet volumes of different heights with closed stone-clad fronts, fixed to the wall with a shadow gap beneath", spaces: ["a living room", "a double-height entry hall"] },
   // ---- Puertas y paneles ----
   { id: "panel-puerta", cat: "puertas", en: "full-height closed stone door panel set flush in the wall", spaces: ["a study", "a corridor", "a bedroom"] },
   { id: "puerta-doble", cat: "puertas", en: "pair of closed full-height stone doors set flush in the wall", spaces: ["a grand foyer", "a study"] },
@@ -206,6 +215,8 @@ export const applicationById = new Map(APPLICATIONS.map((a) => [a.id, a]));
  * para que se alternen. Con un tema de aplicaciones propias manda el tema (un post de baños muestra baños).
  */
 export const FURNITURE_BOOST = 1.7;
+/** Los muebles de diseño (silueta con forma: pastilla, media luna, ondulado, óvalo, arcos…) pesan más que las cajas lisas. */
+export const DESIGN_BOOST = 1.6;
 const catOf = (id) => applicationById.get(id)?.cat ?? null;
 export const narrativeById = new Map(NARRATIVES.map((n) => [n.id, n]));
 
@@ -266,7 +277,7 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
           // El plano con cotas dibuja un rectángulo: si el post lleva uno, el mueble del post no puede ser curvo.
           const catalog = kinds.includes("plano") ? PRODUCTS.filter((p) => !p.curved) : PRODUCTS;
           const own = catalog.filter((p) => topicApps.includes(p.id));
-          product = pick(own.length ? own : catalog, (p) => p.id, "appId", past, taken.appId, r, 4);
+          product = pick(own.length ? own : catalog, (p) => p.id, "appId", past, taken.appId, r, 4, own.length ? null : (p) => (p.design ? DESIGN_BOOST : 1));
         }
         taken.appId.add(product.id);
         if (!studioFinish) { studioFinish = pick(FINISHES, (f) => f.id, "finishId", past, taken.finish, r, 3); taken.finish.add(studioFinish.id); }
@@ -297,7 +308,7 @@ export function chooseDirectives({ count, posts, seed, topicApps = [], free = fa
       const own = topicApps.map((id) => applicationById.get(id)).filter((a) => a && !taken.appId.has(a.id));
       const pool = own.length ? own : APPLICATIONS;
       const recentCats = past.slice(0, 2).map((d) => catOf(d.appId));
-      const bias = own.length ? null : (a) => (a.cat === "mobiliario" ? FURNITURE_BOOST : 1) * (recentCats.includes(a.cat) ? 0.6 : 1);
+      const bias = own.length ? null : (a) => (a.cat === "mobiliario" ? FURNITURE_BOOST : 1) * (productById.get(a.id)?.design ? DESIGN_BOOST : 1) * (recentCats.includes(a.cat) ? 0.6 : 1);
       app = pick(pool, (a) => a.id, "appId", past, taken.appId, r, 5, bias);
       space = pick(app.spaces, (s) => s, "space", past, new Set(), r, 2);
       taken.appId.add(app.id);

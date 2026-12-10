@@ -24,7 +24,7 @@
     <td align="center"><b>1 post / día</b><br/><sub>sin intervención humana</sub></td>
     <td align="center"><b>3 barreras</b><br/><sub>contra la alucinación</sub></td>
     <td align="center"><b>14 layouts</b><br/><sub>× 6 temas de color</sub></td>
-    <td align="center"><b>109 temas</b><br/><sub>sobre hechos verificados</sub></td>
+    <td align="center"><b>112 temas</b><br/><sub>sobre hechos verificados</sub></td>
     <td align="center"><b>20 comandos</b><br/><sub>de control por Telegram</sub></td>
     <td align="center"><b>3 dependencias</b><br/><sub>de runtime</sub></td>
   </tr>
@@ -167,7 +167,7 @@ Variar la escena y el diseño gráfico no bastaba: si todas las fotos son un int
 
 - **Las cifras no las pone el modelo.** Las barras de la infografía y la ficha del plano usan constantes de código que una prueba compara con `facts.json`. Las cotas del plano son **medidas de referencia de un diseño ilustrativo** (el plano lo rotula así): ninguna es una especificación de MILLIMETER, que fabrica todo a medida.
 - **Un mueble por post.** Si un carrusel lleva una foto de estudio y un plano, muestran el mismo mueble.
-- **Mobiliario de lujo con piedra delgada.** Islas (también curvas), muebles de baño (también colgados), consolas, cómodas, credenzas, muebles de recibidor y bar, aparadores y gabinetes curvos colgados de la pared: siempre ebanistería con la piedra **solo en los frentes** (1 mm en frentes curvos, 1 a 5 mm en planos, cifras de los hechos oficiales), nunca un bloque; la tapa, los laterales y el zócalo son del acabado (8 acabados de madera, laca y metal elegidos por código, sin repetir lo reciente). Un **inspector con auditoría de espesor** rechaza el mueble si la piedra parece gruesa (voladizo, canto biselado o en inglete, cascada, zócalo de piedra) o si no se ve de lujo, se reintenta una vez si falla el propio inspector y los reintentos corrigen con el motivo. El plano con cotas no usa piezas curvas.
+- **Mobiliario de lujo con piedra delgada.** Islas (también curvas), muebles de baño (también colgados), consolas, cómodas, credenzas, muebles de recibidor y bar, aparadores, y piezas **de diseño** con silueta propia (isla en forma de pastilla, consola de media luna, aparador ondulado en S, mueble cilíndrico, mesita ovalada, mueble de baño cóncavo, credenza de arcos, composición escalonada, que pesan más que las cajas lisas en la rotación), y gabinetes curvos colgados de la pared: siempre ebanistería con la piedra **solo en los frentes** (1 mm en frentes curvos, 1 a 5 mm en planos, cifras de los hechos oficiales), nunca un bloque; la tapa, los laterales y el zócalo son del acabado (10 acabados de madera, laca y metal elegidos por código, sin repetir lo reciente). Un **inspector con auditoría de espesor** rechaza el mueble si la piedra parece gruesa (voladizo, canto biselado o en inglete, cascada, zócalo de piedra) o si no se ve de lujo, se reintenta una vez si falla el propio inspector y los reintentos corrigen con el motivo. El plano con cotas no usa piezas curvas.
 - **Cada tipo tiene su propio control de calidad.** El inspector del estudio no confunde el fondo blanco con un borde, el de las manos exige que no se vea rostro, torso ni cantos, y el recorte de franjas laterales y la referencia de la primera pieza solo se aplican a los interiores.
 - **Política de IA.** Los textos no pueden hablar de «nuestro taller», instaladores, cantera ni «así se instala»; las manos nunca muestran un proceso. Oscar solo aparece en los interiores. Una idea del cliente (`/idea`, `/forzar`) siempre es un interior.
 
@@ -194,7 +194,7 @@ Catorce layouts de marca (doce para foto y dos propios del plano técnico y de l
 
 Cada layout con fondo propio admite seis **temas de color dentro de la paleta de marca** (crema, lino, arena, travertino, café y café profundo) y cuatro admiten **espejo**: los layouts producen decenas de presentaciones distintas sin salirse de la identidad. Tema y espejo también los decide el código, evitando lo usado en las últimas piezas.
 
-**Variedad visual decidida por código, no por el modelo.** Un feed generado por IA tiende a repetirse (mismo salón, mismo roble, mismo plano frontal). Por eso [`variety.mjs`](src/variety.mjs) fija, para cada pieza, la **aplicación** de la piedra (una de las 8 oficiales, en 65 variantes), el **espacio**, el **plano** (16), la **luz** (14) y el **material**, y para cada post el **ambiente** (16 estilos con su paleta), la **arquitectura** (15 lenguajes: mediterránea, colonial, brutalista suave, loft, hacienda…) y un **objeto de decorado** por pieza (16), penalizando lo usado en los últimos 10 posts. Aplicación, espacio, material, plano y luz los exige el validador; la arquitectura y el decorado se **añaden a la escena por código**, así que no dependen de que el modelo obedezca. Las texturas planas (layouts C y G) quedan como recurso ocasional.
+**Variedad visual decidida por código, no por el modelo.** Un feed generado por IA tiende a repetirse (mismo salón, mismo roble, mismo plano frontal). Por eso [`variety.mjs`](src/variety.mjs) fija, para cada pieza, la **aplicación** de la piedra (una de las 8 oficiales, en 73 variantes), el **espacio**, el **plano** (16), la **luz** (14) y el **material**, y para cada post el **ambiente** (16 estilos con su paleta), la **arquitectura** (15 lenguajes: mediterránea, colonial, brutalista suave, loft, hacienda…) y un **objeto de decorado** por pieza (16), penalizando lo usado en los últimos 10 posts. Aplicación, espacio, material, plano y luz los exige el validador; la arquitectura y el decorado se **añaden a la escena por código**, así que no dependen de que el modelo obedezca. Las texturas planas (layouts C y G) quedan como recurso ocasional.
 
 **La idea también se presenta distinto.** Además del tema, cada post recibe una **estructura editorial** (pregunta y respuesta, un dato protagonista, antes y después, afirmación breve, invitación al profesional, la escena habla, creencia y realidad, detalle constructivo, cómo trabajamos, cifras frente a frente), elegida según el tipo de tema y sin repetir las últimas. Cambia el gancho, el orden y el enfoque del texto, nunca los hechos.
 
@@ -206,7 +206,7 @@ Tipografía: *Cormorant Garamond* y *Montserrat* (SIL OFL 1.1), embebidas para r
 |---|---|
 | [`knowledge/facts.json`](knowledge/facts.json) | Única fuente de datos afirmables (brochure + web oficial). |
 | [`knowledge/guia-editorial.md`](knowledge/guia-editorial.md) | Marca, sistema de diseño, estructura del caption, copy y tono. |
-| [`knowledge/topics.json`](knowledge/topics.json) | Banco de 109 temas (cada aplicación, cada frente de huella, cada límite de la piedra tradicional, cada canal de contacto y cada material autorizado tienen los suyos); se elige el menos usado recientemente. Son ángulos distintos sobre los mismos hechos: ninguno añade datos. |
+| [`knowledge/topics.json`](knowledge/topics.json) | Banco de 112 temas (cada aplicación, cada frente de huella, cada límite de la piedra tradicional, cada canal de contacto y cada material autorizado tienen los suyos); se elige el menos usado recientemente. Son ángulos distintos sobre los mismos hechos: ninguno añade datos. |
 | [`knowledge/materiales.json`](knowledge/materiales.json) | Los 9 materiales del catálogo y su descripción visual genérica. |
 
 El **caption** sigue un esqueleto fijo del cliente: titular · problema · solución · 4 viñetas · tagline · CTA + contacto · banderas de los países · máx. 5 hashtags.
@@ -262,7 +262,7 @@ Tres comandos de solo lectura que dan visibilidad sin pasar por los logs del ser
 
 | | |
 |---|---|
-| 🧪 **105 tests** con `node --test` | Validador, motor de diseño (los 14 layouts × temas × espejo renderizados de verdad), variedad, ideas, avatar, Telegram, métricas, salud y gasto. |
+| 🧪 **106 tests** con `node --test` | Validador, motor de diseño (los 14 layouts × temas × espejo renderizados de verdad), variedad, ideas, avatar, Telegram, métricas, salud y gasto. |
 | ⚙️ **CI en cada push y PR** | GitHub Actions instala con `npm ci` sobre el *lockfile* exacto y corre la suite completa ([`ci.yml`](.github/workflows/ci.yml)). |
 | 🤖 **Dependabot** | Un PR agrupado por tipo de actualización, sin saltos de versión mayor automáticos ([`dependabot.yml`](.github/dependabot.yml)). |
 | 🔐 **Política de seguridad** | Reporte privado de vulnerabilidades y alcance definido en [`SECURITY.md`](SECURITY.md). Ninguna credencial ni foto privada entra al repositorio. |
@@ -315,7 +315,7 @@ npm run once -- --whoami          # verifica el token de Meta
 npm run once -- --content         # solo plan y textos (centavos)
 npm run once -- --dry --count 3   # plan + fotos + composición, sin publicar (~USD 0.4–1)
 railway run npm run avatar:base -- ruta/foto.jpg   # sube la foto base de Oscar al Volume de producción
-npm test                          # 105 tests: validación, diseño, variedad, ideas, avatar, Telegram, métricas, salud, gasto
+npm test                          # 106 tests: validación, diseño, variedad, ideas, avatar, Telegram, métricas, salud, gasto
 ```
 
 ## 🗂️ Estructura
@@ -353,7 +353,7 @@ npm test                          # 105 tests: validación, diseño, variedad, i
 │   └── upload-avatar.mjs  # sube la foto base del avatar (PUT /admin/avatar)
 ├── knowledge/          # base de conocimiento y guía editorial
 ├── assets/fonts/       # tipografía de marca (OFL)
-├── test/               # node --test (105 tests)
+├── test/               # node --test (106 tests)
 ├── .github/            # CI y Dependabot
 └── railway.json
 ```
